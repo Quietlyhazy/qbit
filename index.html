@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>TradingBot — Control Room Paper Trading (Simulasi)</title>
+<style>
+:root{
+  --bg:#f4f1e8; --bg2:#ece7d8; --panel:#fffdf6; --panel2:#f7f3e7;
+  --ink:#14273c; --ink2:#43536a; --line:#d8d0ba; --line2:#c6bb9c;
+  --navy:#16324f; --navy2:#0e2438; --gold:#f5b921; --gold-d:#b97f06;
+  --green:#1d7a4f; --green-bg:#e2f2e7; --red:#b3372e; --red-bg:#f9e6e2;
+  --amber:#9a6a00; --amber-bg:#fdf0cd; --teal:#0f6f6a;
+  --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1521; --bg2:#0e1c2d; --panel:#122539; --panel2:#0f2033;
+    --ink:#f2ecdc; --ink2:#a9b6c6; --line:#24405c; --line2:#33587c;
+    --navy:#f5b921; --gold-d:#f5b921; --green:#4cc38a; --green-bg:#123527;
+    --red:#ff8a7a; --red-bg:#3d1d18; --amber:#f5c04e; --amber-bg:#3a2f10; --teal:#4cc9c0;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px 48px}
+
+/* ===== Top strip ===== */
+.topbar{background:var(--navy2);color:#f7f2e2;border-bottom:4px solid var(--gold)}
+@media (prefers-color-scheme: dark){.topbar{background:#081220}}
+.topbar-in{max-width:1240px;margin:0 auto;padding:14px 14px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:44px;height:44px;flex:0 0 44px;border:2px solid var(--gold);border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;color:var(--gold);font-size:19px;background:rgba(245,185,33,.08)}
+.brand h1{margin:0;font-size:21px;letter-spacing:.2px;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:12.5px;color:#c9d4e2}
+.sim-badge{background:var(--gold);color:#231a00;font-weight:800;font-size:12px;letter-spacing:1.2px;padding:5px 10px;border-radius:6px;text-transform:uppercase}
+.topstats{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:13px}
+.topstats b{display:block;font-size:16px;color:#fff}
+.topstats span{color:#9fb2c7;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.run{color:#57d99a;border-color:#2c6b4c;background:rgba(29,122,79,.18)}
+.pill.pause{color:#f5c04e;border-color:#7a5d14;background:rgba(245,185,33,.14)}
+.pill.stop{color:#c9d4e2;border-color:#48607c;background:rgba(120,140,165,.15)}
+.pill.kill{color:#ff8a7a;border-color:#8a3a32;background:rgba(179,55,46,.22)}
+
+/* ===== Disclaimer ===== */
+.disclaimer{margin:14px 0 0;background:var(--red-bg);border:1.5px solid var(--red);border-radius:var(--r);padding:12px 14px;font-size:13.5px}
+.disclaimer strong{color:var(--red);text-transform:uppercase;letter-spacing:.5px}
+.disclaimer p{margin:4px 0 0}
+
+/* ===== Controls ===== */
+.controls{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1.5px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--gold-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff8ec}
+@media (prefers-color-scheme: dark){.btn.primary{background:var(--gold);border-color:var(--gold);color:#231a00}}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold-d);color:#231a00}
+.btn.small{padding:5px 10px;font-size:13px;min-height:2rem}
+.controls .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.controls label{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+select,input[type="text"],input[type="number"],input[type="search"]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line2);border-radius:8px;padding:7px 10px}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--navy)}
+@media (prefers-color-scheme: dark){input[type="checkbox"]{accent-color:var(--gold)}}
+
+/* ===== Tabs ===== */
+.tabs{margin-top:14px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line2)}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--ink2);font-size:15px;font-weight:700;padding:10px 14px;border-radius:8px 8px 0 0}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold);background:var(--panel)}
+.tabs button .cnt{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:5px}
+.tabpage{display:none;padding-top:16px}
+.tabpage.active{display:block}
+
+/* ===== Layout & panels ===== */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel h3{margin:14px 0 6px;font-size:14.5px}
+.panel .sub{color:var(--ink2);font-size:13px;margin:0 0 10px}
+.kpi{font-family:var(--mono)}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.1}
+.kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink2)}
+.pos{color:var(--green)} .neg{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);padding:7px 8px;border-bottom:2px solid var(--line2);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);white-space:nowrap}
+.tag.long{color:var(--green);border-color:var(--green)} .tag.short{color:var(--red);border-color:var(--red)}
+.tag.ok{color:var(--green);background:var(--green-bg)} .tag.warn{color:var(--amber);background:var(--amber-bg)} .tag.bad{color:var(--red);background:var(--red-bg)}
+.mono{font-family:var(--mono)} .small{font-size:12.5px} .muted{color:var(--ink2)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar .sp{flex:1}
+.progress{height:9px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress>i{display:block;height:100%;background:var(--gold)}
+.switchrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:none}
+.switchrow .grow{flex:1;min-width:0}
+.switchrow label{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}
+input[type="range"]{accent-color:var(--gold-d)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.field span{color:var(--ink2);font-weight:500;font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.notice{background:var(--amber-bg);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.okbox{background:var(--green-bg);border:1px solid var(--green);border-radius:8px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.logbox{font-family:var(--mono);font-size:12px;background:var(--navy2);color:#d7e2ee;border-radius:8px;padding:10px 12px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+@media (prefers-color-scheme: dark){.logbox{background:#060f1a}}
+.logbox .lt{color:#8fa5bd}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{border:1.5px solid var(--line2);border-radius:8px;padding:9px 10px;font-size:12.5px;background:var(--panel2)}
+.step b{display:block;font-size:13px}
+.step.pass{border-color:var(--green)} .step.fail{border-color:var(--red);background:var(--red-bg)} .step.idle{opacity:.75}
+svg.chart{width:100%;height:auto;display:block}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-size:12.5px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:var(--navy2);color:#fff8ec;border:1.5px solid var(--gold);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Panduan ===== */
+.manual{max-width:860px}
+.manual h2{font-family:var(--serif);font-size:24px;margin:26px 0 6px;border-bottom:2px solid var(--gold);padding-bottom:5px}
+.manual h2:first-of-type{margin-top:6px}
+.manual h3{font-size:16.5px;margin:18px 0 4px}
+.manual p,.manual li{font-size:14.5px}
+.manual ul,.manual ol{padding-left:22px}
+.manual li{margin:3px 0}
+.manual code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;columns:2;column-gap:28px}
+@media(max-width:560px){.toc{columns:1}}
+.toc a{display:block;padding:5px 0;font-size:14px;text-decoration:none;font-weight:600}
+.toc a:hover{text-decoration:underline}
+.callout{border-left:5px solid var(--gold);background:var(--panel2);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.callout.red{border-left-color:var(--red);background:var(--red-bg)}
+.kbd{font-family:var(--mono);font-size:12px;border:1.5px solid var(--line2);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:var(--panel)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">TB</div>
+      <div>
+        <h1>TradingBot <span class="sim-badge">Simulasi</span></h1>
+        <p>Control Room Paper Trading — Engine + Watchdog · Tanpa API key · Tanpa order sungguhan</p>
+      </div>
+    </div>
+    <div class="topstats" role="status" aria-label="Ringkasan akun simulasi">
+      <div><span>Saldo Kas</span><b id="tsCash">—</b></div>
+      <div><span>Ekuitas</span><b id="tsEquity">—</b></div>
+      <div><span>P&amp;L Total</span><b id="tsPnl">—</b></div>
+      <div><span>Tick</span><b id="tsTick">0</b></div>
+      <div><span>Status</span><b><span class="pill stop" id="statusPill"><span class="dot"></span><span id="statusText">BERHENTI</span></span></b></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="disclaimer" role="alert">
+    <strong>⚠ Peringatan Risiko — Baca Dulu</strong>
+    <p>Aplikasi ini adalah <strong>SIMULASI / PAPER TRADING</strong> untuk belajar. Semua harga, sinyal, dan hasil adalah data acak buatan di browser kamu — <strong>bukan data pasar asli</strong>, tidak terhubung ke exchange mana pun, tidak meminta API key, dan <strong>tidak pernah mengeksekusi order sungguhan</strong>. Hasil simulasi <strong>bukan jaminan keuntungan</strong> di trading nyata; trading aset kripto/derivatif berisiko tinggi dan bisa menghilangkan seluruh modal. Jangan gunakan aplikasi ini sebagai saran keuangan.</p>
+  </div>
+
+  <!-- ===== CONTROL BAR ===== -->
+  <section class="controls" aria-label="Kontrol utama bot">
+    <button class="btn primary" id="btnStart">▶ Start</button>
+    <button class="btn" id="btnPause" disabled>⏸ Pause</button>
+    <button class="btn" id="btnResume" disabled>⏵ Resume</button>
+    <button class="btn" id="btnStop" disabled>⏹ Stop</button>
+    <button class="btn danger" id="btnKill">🛑 Emergency Stop</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="btn gold" id="btnTick">⚡ Simulasi 1 Tick</button>
+    <label><input type="checkbox" id="chkAuto" checked> Auto-tick</label>
+    <label>Interval
+      <select id="selInterval" aria-label="Interval auto tick">
+        <option value="1200">1,2 dtk</option>
+        <option value="2000" selected>2 dtk</option>
+        <option value="3500">3,5 dtk</option>
+        <option value="5000">5 dtk</option>
+      </select>
+    </label>
+    <label>Profil Risiko
+      <select id="selProfile" aria-label="Profil risiko aktif"></select>
+    </label>
+    <label>Tier AI
+      <select id="selTier" aria-label="Tier evaluasi AI">
+        <option value="eco">Eco — cepat &amp; hemat</option>
+        <option value="balanced" selected>Balanced — seimbang</option>
+        <option value="full">Full — evaluasi mendalam</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- ===== TABS ===== -->
+  <nav class="tabs" role="tablist" aria-label="Tab dashboard">
+    <button role="tab" aria-selected="true" data-tab="trading" id="tabbtn-trading">Trading</button>
+    <button role="tab" aria-selected="false" data-tab="sessions" id="tabbtn-sessions">Sessions<span class="cnt" id="cntSessions">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="assets" id="tabbtn-assets">Assets</button>
+    <button role="tab" aria-selected="false" data-tab="trades" id="tabbtn-trades">Trades<span class="cnt" id="cntTrades">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="strategies" id="tabbtn-strategies">Strategies</button>
+    <button role="tab" aria-selected="false" data-tab="signals" id="tabbtn-signals">Signals<span class="cnt" id="cntSignals">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="system" id="tabbtn-system">System</button>
+    <button role="tab" aria-selected="false" data-tab="panduan" id="tabbtn-panduan">📖 Panduan</button>
+  </nav>
+
+  <!-- ================= TAB: TRADING ================= -->
+  <section class="tabpage active" id="page-trading" role="tabpanel" aria-labelledby="tabbtn-trading">
+    <div class="grid g4" id="kpiRow">
+      <div class="panel kpi"><div class="l">Ekuitas</div><div class="v" id="kEquity">—</div><div class="small muted" id="kEquitySub">Modal awal $100.000</div></div>
+      <div class="panel kpi"><div class="l">P&amp;L Terealisasi</div><div class="v" id="kPnl">—</div><div class="small muted" id="kPnlSub">dari 0 trade selesai</div></div>
+      <div class="panel kpi"><div class="l">Win Rate</div><div class="v" id="kWin">—</div><div class="small muted" id="kWinSub">Profit factor —</div></div>
+      <div class="panel kpi"><div class="l">Drawdown Hari Ini</div><div class="v" id="kDD">—</div><div class="small muted" id="kDDSub">Batas: —</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel">
+        <h2>Kurva Ekuitas vs Buy &amp; Hold</h2>
+        <p class="sub">Garis emas = ekuitas bot simulasi. Garis abu = strategi buy &amp; hold pada aset acuan (BTC) dengan modal sama. Keduanya data simulasi.</p>
+        <div id="equityChart"></div>
+        <div class="grid g3" style="margin-top:10px">
+          <div class="kpi"><div class="l">Return Bot</div><div class="v" style="font-size:18px" id="mRetBot">—</div></div>
+          <div class="kpi"><div class="l">Return B&amp;H</div><div class="v" style="font-size:18px" id="mRetBH">—</div></div>
+          <div class="kpi"><div class="l">Alpha (selisih)</div><div class="v" style="font-size:18px" id="mAlpha">—</div></div>
+          <div class="kpi"><div class="l">Sharpe (simulasi)</div><div class="v" style="font-size:18px" id="mSharpe">—</div></div>
+          <div class="kpi"><div class="l">Max Drawdown</div><div class="v" style="font-size:18px" id="mMaxDD">—</div></div>
+          <div class="kpi"><div class="l">Expectancy / Trade</div><div class="v" style="font-size:18px" id="mExp">—</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Posisi Terbuka</h2>
+        <p class="sub">Posisi paper yang sedang berjalan. Tutup manual kapan saja — harga keluar memakai harga simulasi saat itu.</p>
+        <div class="tblwrap"><table aria-label="Posisi terbuka">
+          <thead><tr><th>Aset</th><th>Arah</th><th>Strategi</th><th class="num">Entry</th><th class="num">Mark</th><th class="num">Qty</th><th class="num">uPnL</th><th></th></tr></thead>
+          <tbody id="posBody"><tr><td colspan="8" class="muted">Belum ada posisi. Tekan Start lalu Simulasi 1 Tick.</td></tr></tbody>
+        </table></div>
+        <h3>Watchdog &amp; Engine</h3>
+        <div class="grid g2">
+          <div class="step idle" id="wdEngine"><b>⚙ Engine</b><span class="muted">Status: —</span></div>
+          <div class="step idle" id="wdGuard"><b>🛡 Watchdog</b><span class="muted">Heartbeat: —</span></div>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">Watchdog memantau heartbeat engine, drawdown harian, dan kesehatan sumber data. Jika batas risiko dilanggar, watchdog menghentikan engine otomatis dan mencatatnya di audit log. Emergency Stop menutup semua posisi seketika.</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel">
+        <h2>Kalkulator Position Sizing</h2>
+        <p class="sub">Hitung ukuran posisi dari risiko per trade — cara yang sama dipakai engine saat membuka posisi.</p>
+        <div class="formgrid">
+          <label class="field">Saldo ($) <input type="number" id="psBalance" value="100000" min="0" step="100"></label>
+          <label class="field">Risiko per Trade (%) <input type="number" id="psRisk" value="1" min="0.1" max="10" step="0.1"></label>
+          <label class="field">Harga Entry ($) <input type="number" id="psEntry" value="67000" min="0" step="any"></label>
+          <label class="field">Harga Stop Loss ($) <input type="number" id="psStop" value="65500" min="0" step="any"></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn primary" id="btnCalc">Hitung Ukuran Posisi</button></div>
+        <div id="psResult" class="okbox" style="display:none"></div>
+        <p class="small muted">Rumus: Jumlah Risiko = Saldo × Risiko%. Jarak Stop = |Entry − Stop|. Qty = Jumlah Risiko ÷ Jarak Stop. Nilai Posisi = Qty × Entry.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Panel Backtest</h2>
+        <p class="sub">Uji satu strategi pada data historis <em>simulasi</em> yang digenerate ulang. Hasil backtest tidak menjamin hasil masa depan — baca peringatan overfitting di bawah grafik.</p>
+        <div class="formgrid">
+          <label class="field">Strategi <select id="btStrategy"></select></label>
+          <label class="field">Periode <select id="btPeriod"><option value="30">30 hari</option><option value="90" selected>90 hari</option><option value="180">180 hari</option><option value="365">365 hari</option></select></label>
+          <label class="field">Modal Awal ($) <input type="number" id="btCapital" value="100000" step="1000" min="1000"></label>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnBacktest">▶ Jalankan Backtest</button>
+          <button class="btn" id="btnWalk">Jalankan Walk-Forward</button>
+        </div>
+        <div id="btResult" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h2>Pipeline Validasi Sinyal — 6 Langkah</h2>
+      <p class="sub">Setiap sinyal wajib lolos keenam langkah ini sebelum menjadi posisi. Hasil langkah terakhir ditampilkan di sini dan dicatat di tab Signals.</p>
+      <div class="steps" id="pipeSteps">
+        <div class="step idle"><b>1 · Sanitasi Data</b>Cek harga segar, tidak stale, spread wajar.</div>
+        <div class="step idle"><b>2 · Skor &amp; Confidence</b>Gabungan bobot strategi + tier AI.</div>
+        <div class="step idle"><b>3 · Filter Risiko</b>Batas profil risiko &amp; drawdown harian.</div>
+        <div class="step idle"><b>4 · Position Sizing</b>Ukuran dari risiko per trade.</div>
+        <div class="step idle"><b>5 · Likuiditas</b>Volume &amp; estimasi slippage simulasi.</div>
+        <div class="step idle"><b>6 · Watchdog</b>Persetujuan akhir proses penjaga.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: SESSIONS ================= -->
+  <section class="tabpage" id="page-sessions" role="tabpanel" aria-labelledby="tabbtn-sessions">
+    <div class="panel">
+      <h2>Sesi Trading</h2>
+      <p class="sub">Setiap kali kamu menekan <strong>Start</strong>, satu sesi baru dibuat. Sesi mencatat durasi, jumlah tick, trade, dan P&amp;L selama sesi itu — berguna untuk membandingkan performa antar percobaan dan antar pengaturan.</p>
+      <div class="tblwrap"><table aria-label="Daftar sesi">
+        <thead><tr><th>Sesi</th><th>Mulai</th><th>Selesai</th><th>Status</th><th class="num">Tick</th><th class="num">Trade</th><th class="num">P&amp;L Sesi</th><th>Profil / Tier</th></tr></thead>
+        <tbody id="sessBody"><tr><td colspan="8" class="muted">Belum ada sesi. Tekan Start untuk memulai sesi pertama.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: ASSETS ================= -->
+  <section class="tabpage" id="page-assets" role="tabpanel" aria-labelledby="tabbtn-assets">
+    <div class="panel">
+      <h2>Pasar Simulasi — 8 Aset</h2>
+      <p class="sub">Harga digerakkan oleh generator acak (random walk) di browser setiap tick. Bukan harga pasar asli.</p>
+      <div class="toolbar">
+        <input type="search" id="assetSearch" placeholder="Cari aset… (mis. BTC)" aria-label="Cari aset" style="min-width:200px">
+        <span class="sp"></span>
+        <span class="small muted" id="assetTickInfo">Harga diperbarui setiap tick.</span>
+      </div>
+      <div class="tblwrap"><table aria-label="Daftar aset simulasi">
+        <thead><tr><th>Simbol</th><th>Nama</th><th class="num">Harga</th><th class="num">Perubahan Sesi</th><th class="num">High</th><th class="num">Low</th><th class="num">Volatilitas</th><th>Tren Mini</th></tr></thead>
+        <tbody id="assetBody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: TRADES ================= -->
+  <section class="tabpage" id="page-trades" role="tabpanel" aria-labelledby="tabbtn-trades">
+    <div class="panel">
+      <h2>Ledger Trade</h2>
+      <p class="sub">Semua trade yang sudah ditutup, lengkap dengan <strong>narasi</strong> (alasan sinyal dieksekusi) dan <strong>post-mortem</strong> (evaluasi setelah trade selesai). Klik baris untuk membuka detailnya.</p>
+      <div class="toolbar">
+        <input type="search" id="tradeSearch" placeholder="Cari aset / strategi…" aria-label="Cari trade" style="min-width:190px">
+        <select id="tradeFilter" aria-label="Filter hasil trade">
+          <option value="all">Semua hasil</option><option value="win">Profit saja</option><option value="loss">Rugi saja</option>
+        </select>
+        <span class="sp"></span>
+        <button class="btn small" id="btnCsvTrades">⬇ CSV Trade</button>
+      </div>
+      <div class="tblwrap"><table aria-label="Ledger trade">
+        <thead><tr><th>Waktu Tutup</th><th>Aset</th><th>Arah</th><th>Strategi</th><th class="num">Entry → Exit</th><th class="num">Qty</th><th class="num">P&amp;L</th><th>Alasan Keluar</th></tr></thead>
+        <tbody id="tradeBody"><tr><td colspan="8" class="muted">Belum ada trade selesai.</td></tr></tbody>
+      </table></div>
+      <div id="tradeDetail"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: STRATEGIES ================= -->
+  <section class="tabpage" id="page-strategies" role="tabpanel" aria-labelledby="tabbtn-strategies">
+    <div class="panel">
+      <h2>10 Strategi</h2>
+      <p class="sub">Aktif/nonaktifkan strategi, atur <strong>bobot</strong> (seberapa sering &amp; kuat sinyalnya dipertimbangkan), dan parameter utamanya. Perubahan tersimpan otomatis di browser dan langsung dipakai tick berikutnya.</p>
+      <div id="stratList"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Meta-Learning — Saran Penyesuaian Bobot</h2>
+      <p class="sub">Panel ini membaca performa tiap strategi dari trade yang sudah selesai, lalu menyarankan penyesuaian bobot. Saran tidak diterapkan otomatis — kamu yang memutuskan.</p>
+      <div id="metaPanel"><p class="muted">Butuh minimal 3 trade selesai untuk menghasilkan saran.</p></div>
+      <button class="btn" id="btnMeta">↻ Hitung Ulang Saran</button>
+    </div>
+  </section>
+
+  <!-- ================= TAB: SIGNALS ================= -->
+  <section class="tabpage" id="page-signals" role="tabpanel" aria-labelledby="tabbtn-signals">
+    <div class="panel">
+      <h2>Umpan Sinyal</h2>
+      <p class="sub">Setiap sinyal yang dihasilkan engine, hasil pipeline validasinya, dan keputusan akhirnya: <em>dieksekusi</em> (jadi posisi), <em>ditolak</em> (gagal di salah satu langkah), atau <em>dilewati</em> (confidence di bawah ambang profil risiko).</p>
+      <div class="toolbar">
+        <input type="search" id="sigSearch" placeholder="Cari aset / strategi…" aria-label="Cari sinyal" style="min-width:190px">
+        <select id="sigFilter" aria-label="Filter status sinyal">
+          <option value="all">Semua status</option><option value="executed">Dieksekusi</option><option value="rejected">Ditolak</option><option value="skipped">Dilewati</option>
+        </select>
+        <span class="sp"></span>
+        <button class="btn small" id="btnCsvSignals">⬇ CSV Sinyal</button>
+      </div>
+      <div class="tblwrap"><table aria-label="Daftar sinyal">
+        <thead><tr><th>Tick</th><th>Waktu</th><th>Aset</th><th>Arah</th><th>Strategi</th><th class="num">Confidence</th><th>Status</th><th>Keterangan Pipeline</th></tr></thead>
+        <tbody id="sigBody"><tr><td colspan="8" class="muted">Belum ada sinyal. Jalankan tick untuk menghasilkan sinyal.</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Kalibrasi Confidence</h2>
+      <p class="sub">Apakah angka confidence bisa dipercaya? Tabel ini membandingkan rentang confidence dengan win rate aktual dari trade selesai. Confidence yang terkalibrasi baik: rentang tinggi → win rate lebih tinggi.</p>
+      <div id="calibPanel"><p class="muted">Butuh trade selesai untuk menampilkan kalibrasi.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: SYSTEM ================= -->
+  <section class="tabpage" id="page-system" role="tabpanel" aria-labelledby="tabbtn-system">
+    <div class="grid g2">
+      <div class="panel">
+        <h2>Arsitektur 2 Proses</h2>
+        <p class="sub">Pola yang dipakai bot serius: proses <strong>Engine</strong> mengeksekusi logika, proses <strong>Watchdog</strong> yang terpisah mengawasi dan boleh membunuh engine kapan pun.</p>
+        <div class="switchrow"><div class="grow"><strong>⚙ Engine</strong><div class="small muted" id="sysEngine">Status: berhenti · Tick terakhir: —</div></div><span class="tag" id="sysEngineTag">OFF</span></div>
+        <div class="switchrow"><div class="grow"><strong>🛡 Watchdog</strong><div class="small muted" id="sysWatch">Heartbeat: — · Pelanggaran tercatat: <span id="sysViol">0</span></div></div><span class="tag ok" id="sysWatchTag">AKTIF</span></div>
+        <div class="switchrow"><div class="grow"><strong>🛑 Kill Switch</strong><div class="small muted">Menutup semua posisi &amp; mengunci engine sampai kamu menekan Start lagi.</div></div><button class="btn danger small" id="btnKill2">Aktifkan</button></div>
+        <h3>Batas Risiko Aktif (dapat diedit)</h3>
+        <p class="sub">Nilai ini mengikuti profil risiko terpilih, tetapi bisa kamu ubah manual. Tersimpan otomatis.</p>
+        <div class="formgrid">
+          <label class="field">Risiko / Trade (%) <input type="number" id="rlRisk" step="0.1" min="0.1" max="10"></label>
+          <label class="field">Max Drawdown Harian (%) <input type="number" id="rlDD" step="0.5" min="1" max="50"></label>
+          <label class="field">Max Posisi Terbuka <input type="number" id="rlPos" step="1" min="1" max="20"></label>
+          <label class="field">Confidence Minimum (%) <input type="number" id="rlConf" step="1" min="10" max="99"></label>
+          <label class="field">Take Profit (×R) <input type="number" id="rlTP" step="0.25" min="0.5" max="6"></label>
+          <label class="field">Stop Loss (×R) <input type="number" id="rlSL" step="0.25" min="0.25" max="3"></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn primary" id="btnSaveLimits">Simpan Batas Risiko</button> <span class="small muted" id="limitsSaved"></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>12 Sumber Data</h2>
+        <p class="sub">Dalam simulasi ini setiap sumber diwakili status kesehatan &amp; latensi acak per tick. Matikan sumber untuk melihat efeknya pada langkah Sanitasi Data.</p>
+        <div id="srcList"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="panel">
+        <h2>Deteksi Anomali</h2>
+        <p class="sub">Watchdog mencatat kejadian tidak wajar: lonjakan harga ekstrem, latensi sumber data tinggi, data stale, dan pelanggaran batas risiko.</p>
+        <div id="anomalyPanel"><p class="muted">Belum ada anomali tercatat pada sesi ini.</p></div>
+      </div>
+      <div class="panel">
+        <h2>Data &amp; Hosting Permanen</h2>
+        <p class="sub">Seluruh status aplikasi tersimpan di <strong>localStorage browser ini</strong> — tidak ada server, tidak ada login. Untuk memakai aplikasi secara permanen seperti halaman Vektra, unduh file HTML mandiri ini lalu hosting di GitHub Pages (langkah lengkap ada di tab <strong>Panduan → Hosting Permanen</strong>).</p>
+        <div class="toolbar">
+          <button class="btn primary" id="btnExportJson">⬇ Ekspor JSON (semua data)</button>
+          <button class="btn" id="btnExportCsvAll">⬇ Ekspor CSV</button>
+        </div>
+        <div class="toolbar">
+          <label class="btn" style="margin:0">⬆ Impor JSON <input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+          <button class="btn" id="btnDownloadHtml">⬇ Unduh File HTML Mandiri</button>
+          <button class="btn danger" id="btnReset">↺ Reset Semua Data</button>
+        </div>
+        <p class="small muted">Ekspor JSON berisi: pengaturan, strategi, batas risiko, sesi, sinyal, trade, dan audit log. Impor JSON memulihkan semuanya. Reset menghapus data simulasi dari browser ini dan mengembalikan modal awal $100.000.</p>
+        <div id="resetConfirm"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h2>Audit Log</h2>
+      <p class="sub">Jejak setiap aksi penting: start/stop, kill switch, perubahan batas risiko, keputusan watchdog, ekspor/impor/reset. Log ini ikut tersimpan dan terekspor.</p>
+      <div class="toolbar"><span class="sp"></span><button class="btn small" id="btnCsvAudit">⬇ CSV Audit Log</button></div>
+      <div class="logbox" id="auditBox" aria-live="polite">—</div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: PANDUAN ================= -->
+  <section class="tabpage" id="page-panduan" role="tabpanel" aria-labelledby="tabbtn-panduan">
+    <div class="manual">
+      <h2 style="border:none;margin-bottom:2px">Modul Penggunaan TradingBot</h2>
+      <p class="muted" style="margin-top:0">Panduan lengkap — dari nol sampai workflow harian. Baca bagian 1–3 sebelum menekan Start pertama kali.</p>
+      <nav class="toc" aria-label="Daftar isi panduan">
+        <a href="#p-ringkas">1 · Ringkasan Aplikasi</a>
+        <a href="#p-aman">2 · Keselamatan &amp; Paper Trading</a>
+        <a href="#p-cepat">3 · Mulai Cepat (5 Menit)</a>
+        <a href="#p-kontrol">4 · Kontrol Utama</a>
+        <a href="#p-tab">5 · Penjelasan Setiap Tab</a>
+        <a href="#p-strategi">6 · 10 Strategi</a>
+        <a href="#p-ai">7 · Evaluasi AI 3 Tingkat</a>
+        <a href="#p-pipeline">8 · Pipeline Validasi 6 Langkah</a>
+        <a href="#p-risiko">9 · Profil Risiko &amp; Batas Risiko</a>
+        <a href="#p-sinyal">10 · Membaca Sinyal</a>
+        <a href="#p-trade">11 · Trade, Narasi &amp; Post-Mortem</a>
+        <a href="#p-backtest">12 · Backtest &amp; Walk-Forward</a>
+        <a href="#p-sizing">13 · Position Sizing</a>
+        <a href="#p-watchdog">14 · Watchdog &amp; Kill Switch</a>
+        <a href="#p-hosting">15 · Hosting Permanen (GitHub Pages)</a>
+        <a href="#p-data">16 · Ekspor, Impor &amp; Reset</a>
+        <a href="#p-trouble">17 · Pemecahan Masalah</a>
+        <a href="#p-faq">18 · FAQ</a>
+        <a href="#p-glosarium">19 · Glosarium</a>
+        <a href="#p-workflow">20 · Workflow yang Disarankan</a>
+      </nav>
+
+      <h2 id="p-ringkas">1 · Ringkasan Aplikasi</h2>
+      <p>TradingBot adalah <strong>control room paper trading</strong>: sebuah simulator bot trading lengkap yang berjalan 100% di browser. Ia meniru cara bot trading sungguhan bekerja — menghasilkan sinyal dari banyak strategi, memvalidasinya lewat pipeline risiko, membuka dan menutup posisi, mencatat semuanya — tetapi dengan uang dan harga <em>simulasi</em>, sehingga kamu bisa belajar mekanismenya tanpa risiko finansial.</p>
+      <ul>
+        <li><strong>2 proses:</strong> Engine (eksekusi) + Watchdog (pengawas dengan kill switch).</li>
+        <li><strong>10 strategi</strong> yang bisa diaktifkan, diberi bobot, dan diatur parameternya.</li>
+        <li><strong>12 sumber data</strong> simulasi dengan status kesehatan dan latensi.</li>
+        <li><strong>Evaluasi AI 3 tingkat</strong> (Eco / Balanced / Full) yang memengaruhi ketatnya validasi.</li>
+        <li><strong>Pipeline validasi 6 langkah</strong> sebelum sinyal boleh menjadi posisi.</li>
+        <li><strong>5 profil risiko</strong> dengan batas risiko yang bisa diedit dan tersimpan.</li>
+        <li><strong>7 tab dashboard</strong> + tab Panduan ini, backtest, kalkulator position sizing, panel anomali, kalibrasi confidence, meta-learning, dan audit log.</li>
+      </ul>
+
+      <h2 id="p-aman">2 · Keselamatan &amp; Paper Trading</h2>
+      <div class="callout red"><strong>Aturan nomor satu:</strong> ini simulasi. Tidak ada uang asli, tidak ada koneksi exchange, tidak ada API key, dan tidak ada order sungguhan — dalam kondisi apa pun.</div>
+      <ul>
+        <li><strong>Jangan pernah</strong> memasukkan API key exchange ke halaman web mana pun yang memintanya tanpa verifikasi resmi. Aplikasi ini tidak akan pernah memintanya.</li>
+        <li>Hasil bagus di simulasi <strong>tidak berarti</strong> strategi yang sama akan untung di pasar asli. Harga di sini acak; pasar asli punya biaya, slippage, dan perilaku yang jauh lebih kompleks.</li>
+        <li>Gunakan aplikasi ini untuk <strong>belajar konsep</strong>: manajemen risiko, position sizing, disiplin stop loss, dan cara membaca performa — bukan untuk memutuskan investasi.</li>
+        <li>Tidak ada jaminan keuntungan, di sini maupun di trading mana pun. Konsultasikan keputusan keuangan dengan penasihat berlisensi.</li>
+      </ul>
+
+      <h2 id="p-cepat">3 · Mulai Cepat (5 Menit)</h2>
+      <ol>
+        <li>Biarkan pengaturan awal apa adanya: profil <strong>Moderat</strong>, tier AI <strong>Balanced</strong>, auto-tick aktif.</li>
+        <li>Tekan <span class="kbd">▶ Start</span>. Status berubah menjadi BERJALAN dan sesi baru dibuat.</li>
+        <li>Tekan <span class="kbd">⚡ Simulasi 1 Tick</span> beberapa kali (atau biarkan auto-tick bekerja). Perhatikan panel Pipeline Validasi dan tab Signals.</li>
+        <li>Buka tab <strong>Trading</strong>: posisi yang lolos validasi muncul di tabel Posisi Terbuka, kurva ekuitas mulai bergerak.</li>
+        <li>Tunggu beberapa posisi tertutup otomatis (take profit / stop loss), lalu buka tab <strong>Trades</strong> dan klik barisnya untuk membaca narasi &amp; post-mortem.</li>
+        <li>Selesai mencoba? Tekan <span class="kbd">⏹ Stop</span>. Semua data tersimpan otomatis — besok kamu bisa lanjut dari titik yang sama.</li>
+      </ol>
+
+      <h2 id="p-kontrol">4 · Kontrol Utama</h2>
+      <ul>
+        <li><strong>Start</strong> — menyalakan engine dan membuka sesi baru. Wajib ditekan lagi setelah Stop atau Emergency Stop.</li>
+        <li><strong>Pause</strong> — membekukan tick sementara; posisi tetap terbuka tetapi harga tidak bergerak. Sesi tidak ditutup.</li>
+        <li><strong>Resume</strong> — melanjutkan dari Pause.</li>
+        <li><strong>Stop</strong> — menghentikan engine dan menutup sesi. Posisi terbuka <em>tetap dibiarkan</em> dan akan lanjut diproses pada sesi berikutnya.</li>
+        <li><strong>Emergency Stop (Kill Switch)</strong> — tindakan darurat: engine dikunci dan <strong>semua posisi ditutup seketika</strong> pada harga saat itu. Gunakan saat simulasi berjalan di luar kendali.</li>
+        <li><strong>Simulasi 1 Tick</strong> — menjalankan satu langkah waktu secara manual: harga bergerak, sinyal dievaluasi, posisi diperbarui. Bisa dipakai saat Pause untuk belajar langkah demi langkah.</li>
+        <li><strong>Auto-tick + Interval</strong> — menjalankan tick otomatis selama status BERJALAN.</li>
+        <li><strong>Profil Risiko &amp; Tier AI</strong> — dapat diganti kapan saja; berlaku mulai tick berikutnya dan tercatat di audit log.</li>
+      </ul>
+
+      <h2 id="p-tab">5 · Penjelasan Setiap Tab</h2>
+      <h3>Trading</h3>
+      <p>Layar utama: KPI ekuitas &amp; P&amp;L, kurva ekuitas vs buy &amp; hold, metrik performa (return, alpha, Sharpe simulasi, max drawdown, expectancy), posisi terbuka, status engine/watchdog, kalkulator position sizing, panel backtest, dan visualisasi pipeline validasi.</p>
+      <h3>Sessions</h3>
+      <p>Riwayat sesi: kapan mulai/selesai, berapa tick dan trade, P&amp;L per sesi, profil &amp; tier yang dipakai. Pakai tab ini untuk membandingkan eksperimen (mis. sesi Agresif vs sesi Konservatif).</p>
+      <h3>Assets</h3>
+      <p>Delapan aset simulasi (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK) dengan harga terakhir, perubahan sesi, high/low, dan volatilitas. Ada kotak pencarian.</p>
+      <h3>Trades</h3>
+      <p>Ledger semua trade selesai + narasi dan post-mortem per trade. Bisa dicari, difilter (profit/rugi), dan diekspor ke CSV.</p>
+      <h3>Strategies</h3>
+      <p>Pengaturan 10 strategi (aktif, bobot, parameter) dan panel Meta-Learning yang menyarankan penyesuaian bobot berdasarkan performa nyata strategimu di simulasi.</p>
+      <h3>Signals</h3>
+      <p>Seluruh sinyal yang pernah dihasilkan beserta keputusan pipeline-nya, plus panel Kalibrasi Confidence.</p>
+      <h3>System</h3>
+      <p>Pusat kendali teknis: status 2 proses, editor batas risiko, 12 sumber data, deteksi anomali, ekspor/impor/reset data, unduh file HTML mandiri, dan audit log.</p>
+      <h3>Panduan</h3>
+      <p>Modul yang sedang kamu baca ini.</p>
+
+      <h2 id="p-strategi">6 · 10 Strategi</h2>
+      <p>Setiap strategi punya tiga pengaturan: <strong>Aktif</strong> (ikut menghasilkan sinyal atau tidak), <strong>Bobot 0–100</strong> (proporsi pengaruhnya — bobot lebih besar = lebih sering dipilih dan confidence awal lebih tinggi), dan <strong>parameter khas</strong> strategi itu.</p>
+      <ul>
+        <li><strong>Momentum</strong> — mengikuti tren yang sedang kuat. Parameter: periode RSI &amp; ambang overbought/oversold. Cocok saat pasar trending; lemah saat sideways.</li>
+        <li><strong>Mean Reversion</strong> — bertaruh harga kembali ke rata-rata setelah menyimpang jauh. Parameter: periode Bollinger &amp; deviasi masuk. Cocok saat sideways; berbahaya saat tren kuat.</li>
+        <li><strong>Breakout</strong> — masuk saat harga menembus high/low periode tertentu dengan volume. Parameter: lookback &amp; pengali volume minimum.</li>
+        <li><strong>Multi-TF Breakout</strong> — breakout yang dikonfirmasi dua timeframe (cepat &amp; lambat) sekaligus; sinyal lebih jarang tetapi lebih bersih.</li>
+        <li><strong>OI Divergence</strong> — membaca perbedaan arah harga vs open interest derivatif; divergensi sering mendahului pembalikan.</li>
+        <li><strong>Whale Shadowing</strong> — mengikuti transaksi besar (whale) di atas ambang USD tertentu. Parameter: nilai transaksi minimum.</li>
+        <li><strong>Cross-Asset Momentum</strong> — membandingkan momentum antar-aset dalam satu basket dan memilih yang relatif terkuat.</li>
+        <li><strong>Correlation Arbitrage</strong> — memanfaatkan pasangan aset berkorelasi yang harganya menyimpang (z-score) dari hubungan normalnya.</li>
+        <li><strong>Macro Event Rotation</strong> — merotasi eksposur menjelang/sekitar peristiwa makro (rilis data, keputusan suku bunga) dari kalender simulasi.</li>
+        <li><strong>Plugin Registry</strong> — slot strategi kustom: wadah untuk eksperimen aturan sendiri. Di simulasi ini ia berperilaku seperti strategi campuran dengan parameter ambang confidence sendiri.</li>
+      </ul>
+      <div class="callout"><strong>Tips:</strong> mengaktifkan semua strategi sekaligus bukan selalu terbaik. Coba 3–4 strategi yang karakternya saling melengkapi (mis. Momentum + Mean Reversion + Breakout) dan bandingkan hasilnya antar sesi.</div>
+
+      <h2 id="p-ai">7 · Evaluasi AI 3 Tingkat</h2>
+      <ul>
+        <li><strong>Eco</strong> — evaluasi paling ringan: ambang confidence efektif lebih rendah, langkah pipeline lebih longgar. Sinyal lebih banyak, kualitas rata-rata lebih rendah. Untuk eksplorasi cepat.</li>
+        <li><strong>Balanced</strong> — bawaan. Keseimbangan jumlah sinyal dan ketatnya saringan.</li>
+        <li><strong>Full</strong> — evaluasi mendalam: ambang confidence efektif lebih tinggi dan peluang lolos pipeline lebih kecil. Sinyal lebih sedikit tetapi rata-rata lebih meyakinkan (dalam logika simulasi).</li>
+      </ul>
+      <p>Tier memengaruhi langkah 2 (skor &amp; confidence) dan langkah 6 (persetujuan watchdog) pada pipeline.</p>
+
+      <h2 id="p-pipeline">8 · Pipeline Validasi 6 Langkah</h2>
+      <ol>
+        <li><strong>Sanitasi Data</strong> — sumber data terkait harus aktif dan latensinya wajar; harga tidak boleh stale.</li>
+        <li><strong>Skor &amp; Confidence</strong> — confidence sinyal dihitung dari bobot strategi, kondisi aset, dan tier AI.</li>
+        <li><strong>Filter Risiko</strong> — jumlah posisi terbuka tidak boleh melebihi batas; drawdown harian tidak boleh sudah menembus batas.</li>
+        <li><strong>Position Sizing</strong> — ukuran posisi dihitung dari risiko per trade; ditolak bila ukuran tidak masuk akal terhadap saldo.</li>
+        <li><strong>Likuiditas</strong> — volume simulasi aset harus cukup; slippage estimasi tidak boleh berlebihan.</li>
+        <li><strong>Watchdog</strong> — persetujuan akhir. Watchdog menolak bila ada anomali aktif atau kill switch pernah dipicu pada sesi berjalan.</li>
+      </ol>
+      <p>Sinyal yang gagal di langkah mana pun tercatat sebagai <em>Ditolak</em> beserta alasannya di tab Signals. Sinyal yang lolos pipeline tetapi confidence-nya di bawah ambang profil tercatat sebagai <em>Dilewati</em>.</p>
+
+      <h2 id="p-risiko">9 · Profil Risiko &amp; Batas Risiko</h2>
+      <div class="tblwrap"><table aria-label="Profil risiko">
+        <thead><tr><th>Profil</th><th class="num">Risiko/Trade</th><th class="num">Max DD Harian</th><th class="num">Max Posisi</th><th class="num">Confidence Min</th><th>Karakter</th></tr></thead>
+        <tbody>
+          <tr><td>Sangat Konservatif</td><td class="num">0,25%</td><td class="num">2%</td><td class="num">2</td><td class="num">75%</td><td>Sangat selektif, cocok belajar disiplin.</td></tr>
+          <tr><td>Konservatif</td><td class="num">0,5%</td><td class="num">3%</td><td class="num">3</td><td class="num">68%</td><td>Pelan dan terukur.</td></tr>
+          <tr><td>Moderat</td><td class="num">1%</td><td class="num">5%</td><td class="num">5</td><td class="num">60%</td><td>Bawaan — keseimbangan umum.</td></tr>
+          <tr><td>Agresif</td><td class="num">2%</td><td class="num">8%</td><td class="num">8</td><td class="num">52%</td><td>Banyak posisi, ayunan besar.</td></tr>
+          <tr><td>Sangat Agresif</td><td class="num">3%</td><td class="num">12%</td><td class="num">12</td><td class="num">45%</td><td>Eksperimen ekstrem — drawdown dalam itu normal di profil ini.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Semua angka profil bisa ditimpa manual di tab <strong>System → Batas Risiko Aktif</strong> (termasuk Take Profit dan Stop Loss dalam satuan ×R). Perubahan tersimpan di browser dan tercatat di audit log. Jika drawdown harian menembus batas, watchdog <strong>menghentikan engine otomatis</strong> — ini fitur keselamatan, bukan bug.</p>
+
+      <h2 id="p-sinyal">10 · Membaca Sinyal</h2>
+      <ul>
+        <li><strong>Arah LONG</strong> = simulasi membeli (untung bila harga naik). <strong>SHORT</strong> = simulasi menjual dulu (untung bila harga turun).</li>
+        <li><strong>Confidence</strong> adalah skor internal 0–100%, bukan probabilitas keuntungan yang teruji. Panel Kalibrasi membantumu menilai seberapa layak skor itu dipercaya dari hasil aktualmu sendiri.</li>
+        <li><strong>Status:</strong> Dieksekusi (menjadi posisi), Ditolak (gagal pipeline — baca keterangannya), Dilewati (di bawah ambang confidence profil).</li>
+      </ul>
+
+      <h2 id="p-trade">11 · Trade, Narasi &amp; Post-Mortem</h2>
+      <p>Setiap trade selesai menyimpan: harga entry/exit, qty, P&amp;L, alasan keluar (Take Profit, Stop Loss, Tutup Manual, Kill Switch, atau Sinyal Berlawanan), <strong>narasi</strong> — kalimat penjelasan mengapa sinyal itu diambil — dan <strong>post-mortem</strong> — evaluasi singkat setelah hasil diketahui (apakah confidence terbukti, apakah keluar karena rencana atau karena panik sistem, dsb.). Membaca post-mortem secara rutin adalah cara tercepat belajar dari simulasi ini.</p>
+
+      <h2 id="p-backtest">12 · Backtest &amp; Walk-Forward</h2>
+      <ul>
+        <li><strong>Backtest</strong> menjalankan satu strategi pada data historis simulasi yang digenerate dari seed periode pilihanmu, lalu melaporkan return, win rate, jumlah trade, dan max drawdown.</li>
+        <li><strong>Walk-Forward</strong> membagi periode menjadi segmen latih (in-sample) dan segmen uji berikutnya (out-of-sample) secara bergiliran — meniru cara strategi diuji pada data yang "belum pernah dilihat".</li>
+        <li><strong>Peringatan overfitting:</strong> bila hasil in-sample jauh lebih bagus daripada out-of-sample (selisih return besar), panel menampilkan peringatan. Artinya strategi kemungkinan hanya "menghafal" data latih — pola klasik yang membuat backtest terlihat hebat tetapi gagal di data baru. Di simulasi ini peringatan itu juga bisa muncul murni karena keberuntungan acak; justru itu pelajarannya: <em>selalu curigai backtest yang terlalu indah</em>.</li>
+        <li>Ingat: data backtest di sini digenerate acak. Gunanya untuk memahami <em>cara membaca</em> hasil backtest, bukan menilai strategi sungguhan.</li>
+      </ul>
+
+      <h2 id="p-sizing">13 · Position Sizing</h2>
+      <p>Position sizing menjawab: "berapa besar posisi yang boleh kubuka agar satu kegagalan hanya menghabiskan X% saldokku?"</p>
+      <ol>
+        <li>Tentukan saldo dan risiko per trade (bawaan profil Moderat: 1% → $1.000 dari $100.000).</li>
+        <li>Masukkan harga entry dan stop loss di kalkulator tab Trading.</li>
+        <li>Qty = Jumlah Risiko ÷ |Entry − Stop|. Semakin jauh stop, semakin kecil qty — risiko uangnya tetap sama.</li>
+      </ol>
+      <p>Engine memakai rumus yang sama. Inilah sebabnya dua posisi dengan aset berbeda bisa punya nilai dolar sangat berbeda tetapi risiko yang setara.</p>
+
+      <h2 id="p-watchdog">14 · Watchdog &amp; Kill Switch</h2>
+      <ul>
+        <li><strong>Watchdog</strong> adalah proses penjaga terpisah dari engine. Ia menerima heartbeat setiap tick, memantau drawdown harian, latensi sumber data, dan anomali harga.</li>
+        <li>Bila drawdown harian melewati batas profil, watchdog menghentikan engine (status menjadi BERHENTI dengan catatan pelanggaran) dan menuliskannya ke audit log + panel Anomali.</li>
+        <li><strong>Kill Switch / Emergency Stop</strong> adalah tombol manualmu: menutup semua posisi seketika pada harga berjalan dan mengunci engine. Untuk memakai bot lagi, tekan Start (membuat sesi baru).</li>
+        <li>Di bot sungguhan, pola dua proses ini penting karena engine yang macet tidak bisa menghentikan dirinya sendiri — penjaga harus hidup di luar proses yang diawasi. Simulasi ini meniru pola tersebut dalam satu halaman.</li>
+      </ul>
+
+      <h2 id="p-hosting">15 · Hosting Permanen (GitHub Pages)</h2>
+      <p>Aplikasi ini adalah <strong>satu file HTML mandiri</strong> — seluruh tampilan, logika, dan data awal ada di dalamnya, tanpa server dan tanpa login. Karena itu ia bisa di-hosting permanen dan gratis, persis seperti pola yang dipakai untuk Vektra:</p>
+      <ol>
+        <li>Di tab <strong>System</strong>, klik <span class="kbd">⬇ Unduh File HTML Mandiri</span>. Kamu mendapatkan satu file <code>tradingbot.html</code> (nama file bisa kamu ubah menjadi <code>index.html</code>).</li>
+        <li>Buat akun GitHub (gratis) bila belum punya, lalu buat repository publik baru, misalnya <code>tradingbot</code>.</li>
+        <li>Unggah file tersebut ke repository dengan nama <code>index.html</code> (Add file → Upload files → Commit).</li>
+        <li>Di repository, buka <strong>Settings → Pages</strong>, pilih Source: <em>Deploy from a branch</em>, Branch: <em>main</em>, folder <em>/ (root)</em>, lalu Save.</li>
+        <li>Tunggu 1–2 menit. Alamat permanenmu menjadi <code>https://&lt;username&gt;.github.io/tradingbot/</code> dan bisa dibuka dari perangkat apa pun, kapan pun.</li>
+        <li>Untuk memperbarui: unggah ulang <code>index.html</code> versi baru ke repository yang sama (file lama tertimpa), Pages akan menerbitkan ulang otomatis.</li>
+      </ol>
+      <div class="callout"><strong>Penting soal data:</strong> data simulasi tersimpan di localStorage <em>browser masing-masing pengunjung</em>. Membuka alamat Pages dari HP dan dari laptop berarti dua data terpisah. Gunakan Ekspor/Impor JSON (bagian 16) untuk memindahkan data antar perangkat. Dokumentasi pendamping (file README &amp; salinan modul ini) disiapkan mengikuti pola dokumentasi Vektra: satu folder proyek berisi aplikasi + dokumen penggunaan, dan salinannya diarsipkan ke Google Drive pada folder proyek TradingBot.</div>
+
+      <h2 id="p-data">16 · Ekspor, Impor &amp; Reset</h2>
+      <ul>
+        <li><strong>Ekspor JSON</strong> (tab System) — satu file berisi seluruh status: pengaturan, strategi, batas risiko, sesi, sinyal, trade, audit log. Ini format cadangan utama.</li>
+        <li><strong>Ekspor CSV</strong> — per tabel (Trade, Sinyal, Audit Log) untuk diolah di spreadsheet.</li>
+        <li><strong>Impor JSON</strong> — memulihkan cadangan. Status saat ini akan tertimpa; aksi ini tercatat di audit log.</li>
+        <li><strong>Reset Semua Data</strong> — menghapus seluruh data simulasi dari browser ini dan kembali ke modal awal $100.000. Ada konfirmasi dua langkah; tidak bisa dibatalkan. Ekspor dulu bila ragu.</li>
+      </ul>
+
+      <h2 id="p-trouble">17 · Pemecahan Masalah</h2>
+      <ul>
+        <li><strong>Bot berhenti sendiri</strong> — hampir selalu karena watchdog: drawdown harian menembus batas, atau kill switch terpicu. Cek panel Anomali dan Audit Log di tab System.</li>
+        <li><strong>Tidak ada sinyal sama sekali</strong> — periksa: engine berstatus BERJALAN? Minimal satu strategi aktif? Semua sumber data mati akan menggagalkan langkah Sanitasi Data.</li>
+        <li><strong>Sinyal banyak tetapi tidak ada yang dieksekusi</strong> — confidence di bawah ambang profil (turunkan ambang di batas risiko, pilih profil lebih agresif, atau tier Eco), atau posisi terbuka sudah mencapai batas maksimum.</li>
+        <li><strong>Data hilang setelah ganti browser/perangkat</strong> — wajar: data hidup di localStorage browser itu. Pulihkan dengan Impor JSON.</li>
+        <li><strong>Data hilang setelah mode privat/incognito</strong> — localStorage mode privat terhapus saat jendela ditutup. Gunakan jendela normal.</li>
+        <li><strong>Angka terlihat aneh setelah impor</strong> — pastikan file JSON berasal dari ekspor aplikasi ini, bukan file lain. Bila tetap bermasalah, Reset lalu impor ulang.</li>
+        <li><strong>Tombol tidak merespons</strong> — beberapa tombol memang nonaktif mengikuti status (mis. Resume hanya aktif saat Pause). Lihat status di bilah atas.</li>
+      </ul>
+
+      <h2 id="p-faq">18 · FAQ</h2>
+      <details><summary>Apakah ini bisa terhubung ke exchange sungguhan?</summary><p>Tidak, dan memang dirancang begitu. Tidak ada kode jaringan, tidak ada tempat memasukkan API key, tidak ada eksekusi order. Ini murni alat belajar paper trading.</p></details>
+      <details><summary>Apakah harga asetnya harga asli?</summary><p>Bukan. Harga digerakkan generator acak (random walk) yang dimulai dari angka yang menyerupai harga wajar, lalu bergerak bebas. Jangan mengutip angka dari aplikasi ini sebagai harga pasar.</p></details>
+      <details><summary>Kalau tab ditutup, apakah bot tetap jalan?</summary><p>Tidak. Bot hanya berjalan saat halaman terbuka (seperti semua aplikasi web statis). Status, posisi, dan riwayat tersimpan, sehingga saat dibuka lagi kamu bisa melanjutkan dengan Start.</p></details>
+      <details><summary>Apakah dataku dikirim ke server?</summary><p>Tidak ada server. Semua data tinggal di localStorage browser kamu dan hanya berpindah bila kamu sendiri mengekspornya.</p></details>
+      <details><summary>Strategi mana yang paling bagus?</summary><p>Di data acak, "terbaik" berubah-ubah murni karena kebetulan — dan itu pelajaran pentingnya. Gunakan panel Meta-Learning dan Kalibrasi untuk melihat bagaimana kesimpulan bisa menipu bila sampel trade masih sedikit.</p></details>
+      <details><summary>Bisakah hasil simulasi ini kupakai untuk memutuskan trading asli?</summary><p>Tidak. Pakai untuk memahami mekanisme dan melatih disiplin risiko saja. Keputusan finansial nyata membutuhkan data pasar asli, biaya nyata, dan pertimbangan profesional.</p></details>
+      <details><summary>Bagaimana cara membagikan aplikasi ini ke orang lain?</summary><p>Hosting di GitHub Pages (bagian 15) lalu bagikan alamatnya. Setiap pengunjung mendapat simulasi dan datanya sendiri di browser mereka.</p></details>
+
+      <h2 id="p-glosarium">19 · Glosarium</h2>
+      <ul>
+        <li><strong>Paper trading</strong> — latihan trading dengan uang simulasi.</li>
+        <li><strong>Tick</strong> — satu langkah waktu simulasi: harga bergerak, sinyal dievaluasi, posisi diperbarui.</li>
+        <li><strong>Confidence</strong> — skor keyakinan internal sinyal (0–100%).</li>
+        <li><strong>Drawdown</strong> — penurunan ekuitas dari puncak terakhir, dalam persen.</li>
+        <li><strong>R (unit risiko)</strong> — satuan sebesar risiko uang satu trade; TP 2×R berarti target untung dua kali risiko.</li>
+        <li><strong>Take Profit / Stop Loss</strong> — harga otomatis penutup posisi saat untung/rugi mencapai target.</li>
+        <li><strong>uPnL</strong> — unrealized P&amp;L: untung/rugi posisi yang belum ditutup.</li>
+        <li><strong>Expectancy</strong> — rata-rata hasil per trade; positif berarti rata-rata trade menghasilkan untung (di sampel itu).</li>
+        <li><strong>Profit Factor</strong> — total untung kotor ÷ total rugi kotor; di atas 1 berarti untung kotor lebih besar.</li>
+        <li><strong>Sharpe Ratio</strong> — return dibanding volatilitasnya; di sini dihitung sederhana dari riwayat ekuitas simulasi.</li>
+        <li><strong>Buy &amp; Hold</strong> — strategi pembanding: beli sekali dan diamkan.</li>
+        <li><strong>Alpha</strong> — selisih return bot terhadap buy &amp; hold.</li>
+        <li><strong>Overfitting</strong> — strategi yang terlalu pas dengan data latih sehingga gagal di data baru.</li>
+        <li><strong>Walk-Forward</strong> — pengujian bergiliran latih → uji untuk mendeteksi overfitting.</li>
+        <li><strong>Open Interest (OI)</strong> — jumlah kontrak derivatif yang masih terbuka.</li>
+        <li><strong>Whale</strong> — pemilik transaksi sangat besar yang pergerakannya dianggap berpengaruh.</li>
+        <li><strong>Slippage</strong> — selisih harga yang diharapkan dengan harga eksekusi aktual.</li>
+        <li><strong>Kill Switch</strong> — tombol penghentian darurat total.</li>
+        <li><strong>Audit Log</strong> — catatan kronologis aksi penting yang tidak bisa diedit dari dalam aplikasi.</li>
+      </ul>
+
+      <h2 id="p-workflow">20 · Workflow yang Disarankan</h2>
+      <ol>
+        <li><strong>Satu eksperimen per sesi:</strong> ubah satu hal saja (profil, tier, atau komposisi strategi) setiap sesi agar perbandingan antar sesi bermakna.</li>
+        <li><strong>Catat hipotesis sebelum Start:</strong> misalnya "Mean Reversion akan lebih baik saat volatilitas rendah" — lalu nilai dari data sesi, bukan perasaan.</li>
+        <li><strong>Tinjau post-mortem</strong> setiap 10 trade selesai; cari pola keluar karena stop loss beruntun pada satu strategi.</li>
+        <li><strong>Periksa kalibrasi</strong> sebelum mempercayai confidence: bila rentang 80–100% ternyata win rate-nya sama saja dengan 50–60%, turunkan kepercayaanmu pada skor itu.</li>
+        <li><strong>Jalankan walk-forward</strong> sebelum menaikkan bobot strategi berdasarkan backtest.</li>
+        <li><strong>Ekspor JSON mingguan</strong> sebagai cadangan, terutama sebelum eksperimen besar atau reset.</li>
+        <li><strong>Berhenti saat batas tercapai:</strong> bila watchdog menghentikan bot karena drawdown, jangan langsung Start lagi — baca audit log dan post-mortem dulu. Disiplin yang sama adalah keterampilan terpenting di trading sungguhan.</li>
+      </ol>
+      <div class="callout"><strong>Selamat belajar.</strong> Ingat selalu: SIMULASI — tanpa API key, tanpa order sungguhan, tanpa jaminan keuntungan.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>TradingBot — Edisi Hosting Permanen.</strong> Satu file HTML mandiri, tanpa server, tanpa login; data tersimpan lokal di browser (localStorage). Seluruh konten adalah SIMULASI untuk edukasi: bukan data pasar asli, bukan saran keuangan, tidak ada jaminan keuntungan. Trading aset berisiko tinggi dapat menghilangkan seluruh modal — aplikasi ini tidak pernah mengeksekusi order sungguhan.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= DATA AWAL ================= */
+var LS_KEY = "tradingbot-hosting-v1";
+var START_BALANCE = 100000;
+
+var ASSET_DEFS = [
+  {sym:"BTC", name:"Bitcoin", price:67420, vol:0.010},
+  {sym:"ETH", name:"Ethereum", price:3520, vol:0.013},
+  {sym:"SOL", name:"Solana", price:172.4, vol:0.020},
+  {sym:"BNB", name:"BNB Chain", price:598.2, vol:0.012},
+  {sym:"XRP", name:"Ripple", price:0.62, vol:0.015},
+  {sym:"ADA", name:"Cardano", price:0.58, vol:0.016},
+  {sym:"DOGE", name:"Dogecoin", price:0.158, vol:0.024},
+  {sym:"LINK", name:"Chainlink", price:17.85, vol:0.018}
+];
+
+var STRAT_DEFS = [
+  {id:"momentum", name:"Momentum", desc:"Mengikuti tren kuat via RSI & laju perubahan harga.", p1:"Periode RSI", p1v:14, p2:"Ambang RSI", p2v:70},
+  {id:"meanrev", name:"Mean Reversion", desc:"Masuk saat harga menyimpang jauh dari rata-rata (Bollinger).", p1:"Periode Bollinger", p1v:20, p2:"Deviasi (σ)", p2v:2},
+  {id:"breakout", name:"Breakout", desc:"Menembus high/low lookback dengan konfirmasi volume.", p1:"Lookback (bar)", p1v:20, p2:"Volume min (×)", p2v:1.5},
+  {id:"mtfbreak", name:"Multi-TF Breakout", desc:"Breakout dikonfirmasi timeframe cepat & lambat sekaligus.", p1:"TF Cepat (mnt)", p1v:15, p2:"TF Lambat (mnt)", p2v:240},
+  {id:"oidiv", name:"OI Divergence", desc:"Divergensi harga vs open interest derivatif.", p1:"Ambang ΔOI (%)", p1v:3, p2:"Jendela (bar)", p2v:12},
+  {id:"whale", name:"Whale Shadowing", desc:"Mengikuti transaksi whale di atas ambang tertentu.", p1:"Min. Transaksi ($rb)", p1v:500, p2:"Jendela Ikut (mnt)", p2v:30},
+  {id:"xasset", name:"Cross-Asset Momentum", desc:"Memilih aset relatif terkuat dari satu basket.", p1:"Ukuran Basket", p1v:8, p2:"Periode Ranking", p2v:24},
+  {id:"corrarb", name:"Correlation Arbitrage", desc:"Pasangan berkorelasi yang menyimpang dari hubungan normal.", p1:"Z-Score Masuk", p1v:2, p2:"Z-Score Keluar", p2v:0.5},
+  {id:"macro", name:"Macro Event Rotation", desc:"Rotasi eksposur di sekitar peristiwa makro terjadwal.", p1:"Jendela Event (jam)", p1v:6, p2:"Pengurang Risiko (%)", p2v:50},
+  {id:"plugin", name:"Plugin Registry", desc:"Slot strategi kustom untuk eksperimen aturan sendiri.", p1:"Ambang Confidence (%)", p1v:65, p2:"Cooldown (tick)", p2v:5}
+];
+
+var SRC_DEFS = [
+  {id:"binance", name:"Binance — WebSocket Harga"},
+  {id:"coinbase", name:"Coinbase — Feed Harga"},
+  {id:"kraken", name:"Kraken — Feed Harga"},
+  {id:"bybit", name:"Bybit — Derivatif & OI"},
+  {id:"okx", name:"OKX — Order Book"},
+  {id:"deribit", name:"Deribit — Opsi & Volatilitas"},
+  {id:"coinglass", name:"Coinglass — Open Interest"},
+  {id:"glassnode", name:"Glassnode — On-chain"},
+  {id:"whalealert", name:"Whale Alert — Transaksi Besar"},
+  {id:"fred", name:"FRED — Data Makro"},
+  {id:"news", name:"RSS — Sentimen Berita"},
+  {id:"aggregator", name:"Aggregator — Order Book Gabungan"}
+];
+
+var PROFILES = {
+  sangat_konservatif:{label:"Sangat Konservatif", risk:0.25, dd:2, pos:2, conf:75, tp:1.5, sl:1},
+  konservatif:{label:"Konservatif", risk:0.5, dd:3, pos:3, conf:68, tp:1.75, sl:1},
+  moderat:{label:"Moderat", risk:1, dd:5, pos:5, conf:60, tp:2, sl:1},
+  agresif:{label:"Agresif", risk:2, dd:8, pos:8, conf:52, tp:2.5, sl:1},
+  sangat_agresif:{label:"Sangat Agresif", risk:3, dd:12, pos:12, conf:45, tp:3, sl:1}
+};
+var TIER_MOD = { eco:{conf:-6, pass:0.06, label:"Eco"}, balanced:{conf:0, pass:0, label:"Balanced"}, full:{conf:7, pass:-0.07, label:"Full"} };
+
+/* ================= STATE ================= */
+function defaultState(){
+  return {
+    status:"stopped", /* stopped | running | paused | killed */
+    tick:0, cash:START_BALANCE, dayStartEquity:START_BALANCE, peakEquity:START_BALANCE,
+    profile:"moderat", tier:"balanced",
+    limits: JSON.parse(JSON.stringify(PROFILES.moderat)),
+    limitsCustom:false,
+    assets: ASSET_DEFS.map(function(a){return {sym:a.sym,name:a.name,price:a.price,start:a.price,high:a.price,low:a.price,vol:a.vol,hist:[a.price]};}),
+    benchStart: ASSET_DEFS[0].price,
+    equityHist:[START_BALANCE], benchHist:[START_BALANCE],
+    positions:[], trades:[], signals:[], sessions:[], audit:[], anomalies:[],
+    strategies: STRAT_DEFS.map(function(s,i){return {id:s.id, enabled: i<7, weight: i<7? 60: 35, p1:s.p1v, p2:s.p2v};}),
+    sources: SRC_DEFS.map(function(s){return {id:s.id, enabled:true, latency: 40+Math.round(Math.random()*120), health: 97+Math.round(Math.random()*3)};}),
+    sessionSeq:0, violations:0, lastHeartbeat:null, backtest:null
+  };
+}
+var S = defaultState();
+var timer = null;
+var posSeq = 0, tradeSeq = 0, sigSeq = 0;
+
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    var d = JSON.parse(raw);
+    if(!d || typeof d.cash !== "number" || !d.assets) return false;
+    S = Object.assign(defaultState(), d);
+    if(S.status === "running") S.status = "paused"; /* jangan auto-run saat halaman dibuka */
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ================= UTIL ================= */
+function $(id){ return document.getElementById(id); }
+function fmt$(n){ var s = Math.abs(n).toLocaleString("id-ID",{minimumFractionDigits:2, maximumFractionDigits:2}); return (n<0?"-$":"$")+s; }
+function fmtPct(n){ return (n>0?"+":"") + n.toFixed(2) + "%"; }
+function fmtPrice(p){ return p >= 100 ? p.toLocaleString("id-ID",{maximumFractionDigits:2}) : p.toLocaleString("id-ID",{maximumFractionDigits:4}); }
+function nowStr(){ return new Date().toLocaleString("id-ID",{hour12:false}); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function rnd(a,b){ return a + Math.random()*(b-a); }
+function pickWeighted(items, wf){
+  var tot=0,i; for(i=0;i<items.length;i++) tot+=Math.max(1,wf(items[i]));
+  var r=Math.random()*tot;
+  for(i=0;i<items.length;i++){ r-=Math.max(1,wf(items[i])); if(r<=0) return items[i]; }
+  return items[items.length-1];
+}
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function audit(action, detail){
+  S.audit.unshift({t: nowStr(), tick:S.tick, action:action, detail:detail||""});
+  if(S.audit.length>400) S.audit.length=400;
+}
+function anomaly(kind, detail){
+  S.anomalies.unshift({t: nowStr(), tick:S.tick, kind:kind, detail:detail});
+  if(S.anomalies.length>60) S.anomalies.length=60;
+}
+function equity(){
+  var e = S.cash;
+  S.positions.forEach(function(p){ e += unreal(p); });
+  return e;
+}
+function unreal(p){
+  var a = assetBySym(p.sym); if(!a) return 0;
+  var diff = (a.price - p.entry) * (p.side==="LONG"?1:-1);
+  return diff * p.qty;
+}
+function assetBySym(sym){ for(var i=0;i<S.assets.length;i++) if(S.assets[i].sym===sym) return S.assets[i]; return null; }
+function stratState(id){ for(var i=0;i<S.strategies.length;i++) if(S.strategies[i].id===id) return S.strategies[i]; return null; }
+function stratDef(id){ for(var i=0;i<STRAT_DEFS.length;i++) if(STRAT_DEFS[i].id===id) return STRAT_DEFS[i]; return null; }
+function srcState(id){ for(var i=0;i<S.sources.length;i++) if(S.sources[i].id===id) return S.sources[i]; return null; }
+
+/* ================= KONTROL ENGINE ================= */
+function setStatus(st){
+  S.status = st;
+  var pill=$("statusPill"), txt=$("statusText");
+  pill.className = "pill " + (st==="running"?"run":st==="paused"?"pause":st==="killed"?"kill":"stop");
+  txt.textContent = st==="running"?"BERJALAN":st==="paused"?"PAUSE":st==="killed"?"KILL SWITCH AKTIF":"BERHENTI";
+  $("btnStart").disabled = (st==="running"||st==="paused");
+  $("btnPause").disabled = st!=="running";
+  $("btnResume").disabled = st!=="paused";
+  $("btnStop").disabled = !(st==="running"||st==="paused");
+  $("sysEngineTag").textContent = st==="running"?"RUNNING":st==="paused"?"PAUSED":"OFF";
+  $("sysEngineTag").className = "tag " + (st==="running"?"ok":st==="paused"?"warn":"");
+  manageTimer();
+}
+function manageTimer(){
+  if(timer){ clearInterval(timer); timer=null; }
+  if(S.status==="running" && $("chkAuto").checked){
+    timer = setInterval(function(){ doTick(); }, parseInt($("selInterval").value,10)||2000);
+  }
+}
+function startBot(){
+  if(S.status==="running") return;
+  S.sessionSeq++;
+  var sess = {id:S.sessionSeq, start:nowStr(), end:null, status:"Aktif", ticks:0, trades:0, pnl:0, profile:PROFILES[S.profile].label, tier:TIER_MOD[S.tier].label, startEquity: equity()};
+  S.sessions.unshift(sess);
+  setStatus("running");
+  audit("START", "Sesi #"+sess.id+" dimulai · Profil "+sess.profile+" · Tier "+sess.tier);
+  toast("Engine berjalan — Sesi #"+sess.id+" dimulai (simulasi).");
+  renderAll(); save();
+}
+function pauseBot(){ if(S.status!=="running")return; setStatus("paused"); audit("PAUSE","Engine dijeda manual."); renderAll(); save(); }
+function resumeBot(){ if(S.status!=="paused")return; setStatus("running"); audit("RESUME","Engine dilanjutkan."); renderAll(); save(); }
+function stopBot(reason){
+  if(S.status!=="running" && S.status!=="paused") return;
+  setStatus("stopped");
+  closeSession(reason||"Stop manual");
+  audit("STOP", reason||"Engine dihentikan manual.");
+  renderAll(); save();
+}
+function closeSession(note){
+  if(S.sessions.length && S.sessions[0].status==="Aktif"){
+    var s=S.sessions[0]; s.end=nowStr(); s.status="Selesai"; s.pnl = equity()-s.startEquity;
+  }
+}
+function killSwitch(source){
+  var n=S.positions.length;
+  S.positions.slice().forEach(function(p){ closePosition(p, "Kill Switch"); });
+  setStatus("killed");
+  closeSession("Kill Switch");
+  S.violations++;
+  audit("KILL SWITCH", "Dipicu via "+source+". "+n+" posisi ditutup paksa.");
+  anomaly("Kill Switch", "Emergency stop via "+source+" — "+n+" posisi ditutup.");
+  toast("🛑 KILL SWITCH AKTIF — semua posisi ditutup, engine terkunci.");
+  renderAll(); save();
+}
+
+/* ================= TICK ENGINE ================= */
+function doTick(){
+  if(S.status==="killed") return;
+  S.tick++;
+  S.lastHeartbeat = nowStr();
+  if(S.sessions.length && S.sessions[0].status==="Aktif") S.sessions[0].ticks++;
+
+  /* 1) Gerakkan harga (random walk) */
+  var spikeSym = null;
+  S.assets.forEach(function(a){
+    var shock = (Math.random()-0.5)*2*a.vol;
+    if(Math.random()<0.012){ shock += (Math.random()<0.5?-1:1)*a.vol*rnd(3,5); spikeSym=a.sym; }
+    a.price = Math.max(a.price*(1+shock), a.price*0.5);
+    if(a.price>a.high)a.high=a.price; if(a.price<a.low)a.low=a.price;
+    a.hist.push(a.price); if(a.hist.length>40)a.hist.shift();
+  });
+  if(spikeSym) anomaly("Lonjakan Harga", spikeSym+" bergerak ekstrem pada tick "+S.tick+" — watchdog menandai untuk peninjauan.");
+
+  /* 2) Perbarui sumber data */
+  S.sources.forEach(function(src){
+    if(!src.enabled){ src.health=0; return; }
+    src.latency = Math.max(8, Math.round(src.latency + rnd(-25,30)));
+    src.health = Math.min(100, Math.max(82, src.health + rnd(-1.5,1.5)));
+    if(src.latency>320) anomaly("Latensi Tinggi", SRC_DEFS.filter(function(d){return d.id===src.id;})[0].name+" mencapai "+src.latency+" ms.");
+  });
+
+  /* 3) Perbarui posisi: TP / SL */
+  S.positions.slice().forEach(function(p){
+    var a=assetBySym(p.sym); if(!a)return;
+    var rMove = (a.price-p.entry)/p.riskDist * (p.side==="LONG"?1:-1);
+    if(rMove >= S.limits.tp) closePosition(p,"Take Profit");
+    else if(rMove <= -S.limits.sl) closePosition(p,"Stop Loss");
+    else if(S.tick - p.openTick > 90) closePosition(p,"Kedaluwarsa Sesi");
+  });
+
+  /* 4) Hasilkan 0–2 sinyal */
+  var nSig = Math.random()<0.72 ? 1 : (Math.random()<0.3 ? 2 : 0);
+  for(var i=0;i<nSig;i++) generateSignal();
+
+  /* 5) Catat ekuitas & benchmark */
+  var eq = equity();
+  S.equityHist.push(eq); if(S.equityHist.length>240)S.equityHist.shift();
+  S.benchHist.push(benchValue());
+  if(S.benchHist.length>240)S.benchHist.shift();
+  if(eq>S.peakEquity)S.peakEquity=eq;
+
+  /* 6) Watchdog: batas drawdown harian */
+  var ddDay = S.dayStartEquity>0 ? (S.dayStartEquity-eq)/S.dayStartEquity*100 : 0;
+  if(ddDay > S.limits.dd && (S.status==="running"||S.status==="paused")){
+    S.violations++;
+    anomaly("Pelanggaran Batas Risiko","Drawdown harian "+ddDay.toFixed(2)+"% melewati batas "+S.limits.dd+"%. Watchdog menghentikan engine.");
+    audit("WATCHDOG STOP","Drawdown harian "+ddDay.toFixed(2)+"% > batas "+S.limits.dd+"%. Engine dihentikan otomatis.");
+    setStatus("stopped"); closeSession("Dihentikan watchdog");
+    toast("🛡 Watchdog menghentikan engine: drawdown harian melewati batas.");
+  }
+  renderAll(); save();
+}
+function benchValue(){
+  var btc = assetBySym("BTC");
+  return START_BALANCE * (btc.price / S.benchStart);
+}
+
+function generateSignal(){
+  var enabled = S.strategies.filter(function(s){return s.enabled;});
+  var steps = [
+    {name:"1 · Sanitasi Data", pass:true, note:""},
+    {name:"2 · Skor & Confidence", pass:true, note:""},
+    {name:"3 · Filter Risiko", pass:true, note:""},
+    {name:"4 · Position Sizing", pass:true, note:""},
+    {name:"5 · Likuiditas", pass:true, note:""},
+    {name:"6 · Watchdog", pass:true, note:""}
+  ];
+  var failAt = -1, failNote = "";
+  if(!enabled.length){
+    sigSeq++;
+    S.signals.unshift({id:sigSeq, tick:S.tick, t:nowStr(), sym:"—", side:"—", strat:"—", conf:0, status:"rejected", note:"Tidak ada strategi aktif."});
+    renderSignals(); return;
+  }
+  var st = pickWeighted(enabled, function(s){return s.weight;});
+  var def = stratDef(st.id);
+  var asset = S.assets[Math.floor(Math.random()*S.assets.length)];
+  var side = Math.random()<0.52 ? "LONG" : "SHORT";
+  var baseConf = 42 + (st.weight/100)*30 + rnd(0,22);
+  var conf = Math.max(5, Math.min(98, Math.round(baseConf + TIER_MOD[S.tier].conf + rnd(-4,4))));
+
+  /* Langkah 1: sanitasi — sumber harga utama harus aktif */
+  var mainSrc = srcState("binance");
+  if(!mainSrc.enabled || mainSrc.latency>380){ failAt=0; failNote="Sumber harga utama nonaktif / latensi "+mainSrc.latency+" ms."; }
+  /* Langkah 2: confidence pipeline (tier Full lebih ketat) */
+  if(failAt<0 && Math.random() < 0.06 - TIER_MOD[S.tier].pass){ failAt=1; failNote="Skor model tidak konsisten antar timeframe."; }
+  /* Langkah 3: filter risiko */
+  if(failAt<0 && S.positions.length >= S.limits.pos){ failAt=2; failNote="Posisi terbuka sudah mencapai batas ("+S.limits.pos+")."; }
+  /* Langkah 4: sizing */
+  var riskUsd = equity() * S.limits.risk/100;
+  var riskDist = asset.price * asset.vol * 2.2;
+  var qty = riskDist>0 ? riskUsd/riskDist : 0;
+  if(failAt<0 && (qty<=0 || qty*asset.price > equity()*0.95)){ failAt=3; failNote="Ukuran posisi tidak wajar terhadap saldo."; }
+  /* Langkah 5: likuiditas */
+  if(failAt<0 && Math.random()<0.05){ failAt=4; failNote="Volume simulasi tipis; estimasi slippage terlalu besar."; }
+  /* Langkah 6: watchdog */
+  if(failAt<0 && S.anomalies.length && S.anomalies[0].tick===S.tick && S.anomalies[0].kind==="Lonjakan Harga" && Math.random()<0.5){ failAt=5; failNote="Watchdog menahan eksekusi saat anomali harga aktif."; }
+
+  steps.forEach(function(s,i){ s.pass = failAt<0 || i<failAt; if(i===failAt){s.pass=false; s.note=failNote;} });
+  renderPipeline(steps, failAt);
+
+  sigSeq++;
+  var sig;
+  if(failAt>=0){
+    sig = {id:sigSeq, tick:S.tick, t:nowStr(), sym:asset.sym, side:side, strat:def.name, conf:conf, status:"rejected", note:"Gagal langkah "+(failAt+1)+": "+failNote};
+  } else if(conf < S.limits.conf){
+    sig = {id:sigSeq, tick:S.tick, t:nowStr(), sym:asset.sym, side:side, strat:def.name, conf:conf, status:"skipped", note:"Confidence "+conf+"% di bawah ambang profil ("+S.limits.conf+"%)."};
+  } else {
+    posSeq++;
+    var pos = {id:posSeq, sym:asset.sym, side:side, strat:def.name, stratId:st.id, entry:asset.price, qty:qty, riskDist:riskDist, riskUsd:riskUsd, conf:conf, openTick:S.tick, openT:nowStr()};
+    S.positions.push(pos);
+    sig = {id:sigSeq, tick:S.tick, t:nowStr(), sym:asset.sym, side:side, strat:def.name, conf:conf, status:"executed", note:"Lolos 6 langkah · risiko "+fmt$(riskUsd)+" · qty "+qty.toFixed(4)+"."};
+    audit("POSISI DIBUKA", side+" "+asset.sym+" @ "+fmtPrice(asset.price)+" via "+def.name+" (conf "+conf+"%).");
+  }
+  S.signals.unshift(sig);
+  if(S.signals.length>300)S.signals.length=300;
+}
+
+function closePosition(p, reason){
+  var a=assetBySym(p.sym); if(!a)return;
+  var pnl = unreal(p);
+  S.cash += pnl;
+  S.positions = S.positions.filter(function(x){return x.id!==p.id;});
+  tradeSeq++;
+  var held = S.tick - p.openTick;
+  var verdict = pnl>0 ? "rencana berjalan sesuai skenario" : "skenario tidak terkonfirmasi pasar simulasi";
+  var calib = (p.conf>=75 && pnl>0) || (p.conf<60 && pnl<=0) ? "Confidence terbukti selaras dengan hasil." : "Confidence kurang selaras dengan hasil — catat untuk kalibrasi.";
+  var trade = {
+    id:tradeSeq, closeT:nowStr(), tick:S.tick, sym:p.sym, side:p.side, strat:p.strat, stratId:p.stratId,
+    entry:p.entry, exit:a.price, qty:p.qty, pnl:pnl, reason:reason, conf:p.conf, held:held,
+    narrative:"Sinyal "+p.side+" "+p.sym+" dari strategi "+p.strat+" (confidence "+p.conf+"%) lolos pipeline 6 langkah pada tick "+p.openTick+". Ukuran posisi dihitung dari risiko "+fmt$(p.riskUsd)+" per trade.",
+    postmortem:"Keluar via "+reason+" setelah "+held+" tick dengan hasil "+fmt$(pnl)+". Evaluasi: "+verdict+". "+calib
+  };
+  S.trades.unshift(trade);
+  if(S.trades.length>300)S.trades.length=300;
+  if(S.sessions.length && S.sessions[0].status==="Aktif") S.sessions[0].trades++;
+  audit("POSISI DITUTUP", p.side+" "+p.sym+" · "+reason+" · P&L "+fmt$(pnl)+".");
+}
+</script>
+
+<script>
+"use strict";
+/* ================= RENDER ================= */
+function renderPipeline(steps, failAt){
+  var box=$("pipeSteps"); if(!box) return;
+  box.innerHTML = steps.map(function(s,i){
+    var cls = failAt<0 ? "pass" : (i<failAt?"pass": i===failAt?"fail":"idle");
+    var notes=["Cek harga segar, tidak stale, spread wajar.","Gabungan bobot strategi + tier AI.","Batas profil risiko & drawdown harian.","Ukuran dari risiko per trade.","Volume & estimasi slippage simulasi.","Persetujuan akhir proses penjaga."];
+    return '<div class="step '+cls+'"><b>'+esc(s.name)+'</b>'+(i===failAt? esc(s.note) : notes[i])+'</div>';
+  }).join("");
+}
+
+function chartSVG(){
+  var eq=S.equityHist, bh=S.benchHist;
+  if(eq.length<2) return '<p class="muted small">Kurva mulai terbentuk setelah beberapa tick.</p>';
+  var W=560,H=210,pad=8;
+  var all=eq.concat(bh), mn=Math.min.apply(null,all), mx=Math.max.apply(null,all);
+  if(mx-mn<1){mx+=1;mn-=1;}
+  function pts(arr){ return arr.map(function(v,i){ var x=pad+i*(W-2*pad)/(arr.length-1); var y=H-pad-((v-mn)/(mx-mn))*(H-2*pad); return x.toFixed(1)+","+y.toFixed(1); }).join(" "); }
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik kurva ekuitas versus buy and hold">'
+    + '<line x1="'+pad+'" y1="'+(H-pad-((START_BALANCE-mn)/(mx-mn))*(H-2*pad)).toFixed(1)+'" x2="'+(W-pad)+'" y2="'+(H-pad-((START_BALANCE-mn)/(mx-mn))*(H-2*pad)).toFixed(1)+'" stroke="var(--line2)" stroke-dasharray="4 4"/>'
+    + '<polyline fill="none" stroke="#8b98a8" stroke-width="2" points="'+pts(bh)+'"/>'
+    + '<polyline fill="none" stroke="#f5b921" stroke-width="2.6" points="'+pts(eq)+'"/>'
+    + '<text x="'+pad+'" y="14" fill="var(--ink2)" font-size="11">Maks '+fmt$(mx)+'</text>'
+    + '<text x="'+pad+'" y="'+(H-2)+'" fill="var(--ink2)" font-size="11">Min '+fmt$(mn)+' · Emas: Bot · Abu: B&amp;H</text></svg>';
+}
+
+function metrics(){
+  var closed=S.trades;
+  var wins=closed.filter(function(t){return t.pnl>0;});
+  var grossW=wins.reduce(function(s,t){return s+t.pnl;},0);
+  var grossL=Math.abs(closed.filter(function(t){return t.pnl<=0;}).reduce(function(s,t){return s+t.pnl;},0));
+  var pnl=closed.reduce(function(s,t){return s+t.pnl;},0);
+  var eq=equity();
+  var rets=[]; for(var i=1;i<S.equityHist.length;i++){ var p=S.equityHist[i-1]; if(p>0) rets.push((S.equityHist[i]-p)/p); }
+  var mean=rets.length?rets.reduce(function(a,b){return a+b;},0)/rets.length:0;
+  var sd=0; if(rets.length>1){ sd=Math.sqrt(rets.reduce(function(s,r){return s+(r-mean)*(r-mean);},0)/(rets.length-1)); }
+  var sharpe = sd>0 ? (mean/sd)*Math.sqrt(252) : 0;
+  var maxDD=0, peak=-Infinity;
+  S.equityHist.forEach(function(v){ if(v>peak)peak=v; if(peak>0) maxDD=Math.max(maxDD,(peak-v)/peak*100); });
+  var ddDay = S.dayStartEquity>0 ? Math.max(0,(S.dayStartEquity-eq)/S.dayStartEquity*100):0;
+  return { eq:eq, pnl:pnl, n:closed.length, winRate: closed.length? wins.length/closed.length*100:0,
+    pf: grossL>0? grossW/grossL : (grossW>0? Infinity:0), retBot:(eq/START_BALANCE-1)*100,
+    retBH:(benchValue()/START_BALANCE-1)*100, sharpe:sharpe, maxDD:maxDD, ddDay:ddDay,
+    exp: closed.length? pnl/closed.length:0 };
+}
+
+function renderHeader(){
+  var m=metrics();
+  $("tsCash").textContent=fmt$(S.cash);
+  $("tsEquity").textContent=fmt$(m.eq);
+  var p=$("tsPnl"); p.textContent=fmt$(m.pnl); p.style.color = m.pnl>=0? "#57d99a":"#ff8a7a";
+  $("tsTick").textContent=S.tick;
+  $("cntSessions").textContent=S.sessions.length;
+  $("cntTrades").textContent=S.trades.length;
+  $("cntSignals").textContent=S.signals.length;
+}
+function renderTrading(){
+  var m=metrics();
+  $("kEquity").textContent=fmt$(m.eq);
+  $("kEquitySub").textContent="Kas "+fmt$(S.cash)+" · "+S.positions.length+" posisi terbuka";
+  var kp=$("kPnl"); kp.textContent=fmt$(m.pnl); kp.className="v "+(m.pnl>=0?"pos":"neg");
+  $("kPnlSub").textContent="dari "+m.n+" trade selesai";
+  $("kWin").textContent= m.n? m.winRate.toFixed(1)+"%":"—";
+  $("kWinSub").textContent="Profit factor "+(m.n? (isFinite(m.pf)? m.pf.toFixed(2):"∞"):"—");
+  var kd=$("kDD"); kd.textContent=m.ddDay.toFixed(2)+"%"; kd.className="v "+(m.ddDay>S.limits.dd*0.7?"neg":"");
+  $("kDDSub").textContent="Batas: "+S.limits.dd+"% · Max DD total: "+m.maxDD.toFixed(2)+"%";
+  $("equityChart").innerHTML=chartSVG();
+  $("mRetBot").textContent=fmtPct(m.retBot); $("mRetBot").className="v "+(m.retBot>=0?"pos":"neg");
+  $("mRetBH").textContent=fmtPct(m.retBH);
+  $("mAlpha").textContent=fmtPct(m.retBot-m.retBH); $("mAlpha").className="v "+(m.retBot-m.retBH>=0?"pos":"neg");
+  $("mSharpe").textContent=m.sharpe.toFixed(2);
+  $("mMaxDD").textContent=m.maxDD.toFixed(2)+"%";
+  $("mExp").textContent= m.n? fmt$(m.exp):"—";
+  /* posisi */
+  var pb=$("posBody");
+  if(!S.positions.length){ pb.innerHTML='<tr><td colspan="8" class="muted">Belum ada posisi. Tekan Start lalu Simulasi 1 Tick.</td></tr>'; }
+  else pb.innerHTML=S.positions.map(function(p){
+    var a=assetBySym(p.sym); var u=unreal(p);
+    return '<tr><td><strong>'+p.sym+'</strong></td><td><span class="tag '+(p.side==="LONG"?"long":"short")+'">'+p.side+'</span></td><td>'+esc(p.strat)+'</td>'
+      +'<td class="num">'+fmtPrice(p.entry)+'</td><td class="num">'+(a?fmtPrice(a.price):"—")+'</td><td class="num">'+p.qty.toFixed(4)+'</td>'
+      +'<td class="num '+(u>=0?"pos":"neg")+'">'+fmt$(u)+'</td>'
+      +'<td><button class="btn small" data-close="'+p.id+'">Tutup</button></td></tr>';
+  }).join("");
+  pb.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=parseInt(b.getAttribute("data-close"),10);
+      var pos=S.positions.filter(function(x){return x.id===id;})[0];
+      if(pos){ closePosition(pos,"Tutup Manual"); renderAll(); save(); toast("Posisi "+pos.sym+" ditutup manual."); }
+    });
+  });
+  /* watchdog ringkas */
+  $("wdEngine").className="step "+(S.status==="running"?"pass":S.status==="killed"?"fail":"idle");
+  $("wdEngine").innerHTML="<b>⚙ Engine</b>Status: "+$("statusText").textContent+" · Tick "+S.tick;
+  $("wdGuard").className="step pass";
+  $("wdGuard").innerHTML="<b>🛡 Watchdog</b>Heartbeat: "+(S.lastHeartbeat||"—")+" · Pelanggaran: "+S.violations;
+  $("sysEngine").textContent="Status: "+S.status+" · Tick terakhir: "+S.tick+" · Heartbeat: "+(S.lastHeartbeat||"—");
+  $("sysWatch").innerHTML="Heartbeat: "+(S.lastHeartbeat||"—")+" · Pelanggaran tercatat: <span id='sysViol'>"+S.violations+"</span>";
+}
+function renderSessions(){
+  var b=$("sessBody");
+  if(!S.sessions.length){ b.innerHTML='<tr><td colspan="8" class="muted">Belum ada sesi. Tekan Start untuk memulai sesi pertama.</td></tr>'; return; }
+  b.innerHTML=S.sessions.map(function(s){
+    var pnl = s.status==="Aktif"? equity()-s.startEquity : s.pnl;
+    return '<tr><td><strong>#'+s.id+'</strong></td><td>'+esc(s.start)+'</td><td>'+(s.end?esc(s.end):"—")+'</td>'
+      +'<td><span class="tag '+(s.status==="Aktif"?"ok":"")+'">'+s.status+'</span></td><td class="num">'+s.ticks+'</td><td class="num">'+s.trades+'</td>'
+      +'<td class="num '+(pnl>=0?"pos":"neg")+'">'+fmt$(pnl)+'</td><td>'+esc(s.profile)+" / "+esc(s.tier)+'</td></tr>';
+  }).join("");
+}
+function renderAssets(){
+  var q=($("assetSearch").value||"").toUpperCase();
+  var b=$("assetBody");
+  b.innerHTML=S.assets.filter(function(a){return !q || a.sym.indexOf(q)>=0 || a.name.toUpperCase().indexOf(q)>=0;}).map(function(a){
+    var chg=(a.price/a.start-1)*100;
+    var spark=a.hist.map(function(v,i){ var mn=Math.min.apply(null,a.hist),mx=Math.max.apply(null,a.hist); var y= 22-((v-mn)/Math.max(1e-9,mx-mn))*18; return (i*3)+","+y.toFixed(1); }).join(" ");
+    return '<tr><td><strong>'+a.sym+'</strong></td><td>'+esc(a.name)+'</td><td class="num">'+fmtPrice(a.price)+'</td>'
+      +'<td class="num '+(chg>=0?"pos":"neg")+'">'+fmtPct(chg)+'</td><td class="num">'+fmtPrice(a.high)+'</td><td class="num">'+fmtPrice(a.low)+'</td>'
+      +'<td class="num">'+(a.vol*100).toFixed(1)+'%</td>'
+      +'<td><svg width="120" height="26" aria-hidden="true"><polyline fill="none" stroke="'+(chg>=0?"#1d7a4f":"#b3372e")+'" stroke-width="1.8" points="'+spark+'"/></svg></td></tr>';
+  }).join("") || '<tr><td colspan="8" class="muted">Tidak ada aset cocok dengan pencarian.</td></tr>';
+}
+function renderTrades(){
+  var q=($("tradeSearch").value||"").toUpperCase(), f=$("tradeFilter").value;
+  var rows=S.trades.filter(function(t){
+    if(f==="win"&&t.pnl<=0)return false; if(f==="loss"&&t.pnl>0)return false;
+    return !q || t.sym.indexOf(q)>=0 || t.strat.toUpperCase().indexOf(q)>=0;
+  });
+  var b=$("tradeBody");
+  if(!rows.length){ b.innerHTML='<tr><td colspan="8" class="muted">Belum ada trade selesai yang cocok.</td></tr>'; return; }
+  b.innerHTML=rows.slice(0,80).map(function(t){
+    return '<tr data-trade="'+t.id+'" style="cursor:pointer" tabindex="0" aria-label="Detail trade '+t.sym+'"><td>'+esc(t.closeT)+'</td><td><strong>'+t.sym+'</strong></td>'
+      +'<td><span class="tag '+(t.side==="LONG"?"long":"short")+'">'+t.side+'</span></td><td>'+esc(t.strat)+'</td>'
+      +'<td class="num">'+fmtPrice(t.entry)+" → "+fmtPrice(t.exit)+'</td><td class="num">'+t.qty.toFixed(4)+'</td>'
+      +'<td class="num '+(t.pnl>=0?"pos":"neg")+'"><strong>'+fmt$(t.pnl)+'</strong></td><td>'+esc(t.reason)+'</td></tr>';
+  }).join("");
+  b.querySelectorAll("[data-trade]").forEach(function(r){
+    function open(){
+      var id=parseInt(r.getAttribute("data-trade"),10);
+      var t=S.trades.filter(function(x){return x.id===id;})[0]; if(!t)return;
+      $("tradeDetail").innerHTML='<div class="okbox" style="background:var(--panel2);border-color:var(--line2)"><strong>Trade #'+t.id+" · "+t.sym+" "+t.side+" · "+esc(t.strat)+'</strong>'
+        +'<p style="margin:6px 0"><strong>Narasi:</strong> '+esc(t.narrative)+'</p>'
+        +'<p style="margin:6px 0"><strong>Post-mortem:</strong> '+esc(t.postmortem)+'</p>'
+        +'<p class="small muted" style="margin:0">Confidence saat masuk: '+t.conf+'% · Ditahan '+t.held+' tick · Ditutup: '+esc(t.closeT)+'</p></div>';
+    }
+    r.addEventListener("click",open);
+    r.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
+  });
+}
+function renderStrategies(){
+  var box=$("stratList");
+  box.innerHTML=STRAT_DEFS.map(function(d){
+    var st=stratState(d.id);
+    return '<div class="switchrow"><div class="grow"><label><input type="checkbox" data-st-en="'+d.id+'" '+(st.enabled?"checked":"")+'> '+esc(d.name)+'</label>'
+      +'<div class="small muted">'+esc(d.desc)+'</div></div>'
+      +'<label class="small">Bobot <input type="range" min="0" max="100" step="5" value="'+st.weight+'" data-st-w="'+d.id+'" aria-label="Bobot '+esc(d.name)+'"> <span class="mono" id="wv-'+d.id+'">'+st.weight+'</span></label>'
+      +'<label class="small">'+esc(d.p1)+' <input type="number" style="width:84px" value="'+st.p1+'" data-st-p1="'+d.id+'" aria-label="'+esc(d.p1)+'"></label>'
+      +'<label class="small">'+esc(d.p2)+' <input type="number" style="width:84px" value="'+st.p2+'" step="any" data-st-p2="'+d.id+'" aria-label="'+esc(d.p2)+'"></label></div>';
+  }).join("");
+  box.querySelectorAll("[data-st-en]").forEach(function(c){ c.addEventListener("change",function(){ var st=stratState(c.getAttribute("data-st-en")); st.enabled=c.checked; audit("STRATEGI", stratDef(st.id).name+(c.checked?" diaktifkan.":" dinonaktifkan.")); save(); renderSystemBits(); }); });
+  box.querySelectorAll("[data-st-w]").forEach(function(r){ r.addEventListener("input",function(){ var st=stratState(r.getAttribute("data-st-w")); st.weight=parseInt(r.value,10); $("wv-"+st.id).textContent=st.weight; save(); }); r.addEventListener("change",function(){ audit("STRATEGI","Bobot "+stratDef(r.getAttribute("data-st-w")).name+" = "+r.value+"."); save(); }); });
+  box.querySelectorAll("[data-st-p1]").forEach(function(n){ n.addEventListener("change",function(){ var st=stratState(n.getAttribute("data-st-p1")); st.p1=parseFloat(n.value)||st.p1; save(); }); });
+  box.querySelectorAll("[data-st-p2]").forEach(function(n){ n.addEventListener("change",function(){ var st=stratState(n.getAttribute("data-st-p2")); st.p2=parseFloat(n.value)||st.p2; save(); }); });
+  renderMeta();
+}
+function renderMeta(){
+  var box=$("metaPanel"); if(!box)return;
+  if(S.trades.length<3){ box.innerHTML='<p class="muted">Butuh minimal 3 trade selesai untuk menghasilkan saran.</p>'; return; }
+  var byId={};
+  S.trades.forEach(function(t){ byId[t.stratId]=byId[t.stratId]||{n:0,pnl:0}; byId[t.stratId].n++; byId[t.stratId].pnl+=t.pnl; });
+  var rows=Object.keys(byId).map(function(id){
+    var d=byId[id], st=stratState(id), avg=d.pnl/d.n;
+    var saran = avg>0 ? Math.min(100, st.weight+10) : Math.max(0, st.weight-10);
+    return {name:stratDef(id).name, n:d.n, pnl:d.pnl, w:st.weight, saran:saran, id:id};
+  }).sort(function(a,b){return b.pnl-a.pnl;});
+  box.innerHTML='<div class="tblwrap"><table aria-label="Saran meta learning"><thead><tr><th>Strategi</th><th class="num">Trade</th><th class="num">Total P&amp;L</th><th class="num">Bobot Kini</th><th class="num">Saran Bobot</th><th></th></tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr><td>'+esc(r.name)+'</td><td class="num">'+r.n+'</td><td class="num '+(r.pnl>=0?"pos":"neg")+'">'+fmt$(r.pnl)+'</td><td class="num">'+r.w+'</td><td class="num"><strong>'+r.saran+'</strong></td><td>'+(r.saran!==r.w?'<button class="btn small" data-apply-w="'+r.id+'" data-val="'+r.saran+'">Terapkan</button>':""); }).join("")
+    +'</tbody></table></div><p class="small muted">Saran sederhana: strategi dengan rata-rata P&amp;L positif dinaikkan 10 poin, negatif diturunkan 10 poin. Sampel kecil sangat mudah menipu — perlakukan sebagai bahan berpikir, bukan perintah.</p>';
+  box.querySelectorAll("[data-apply-w]").forEach(function(b){ b.addEventListener("click",function(){ var st=stratState(b.getAttribute("data-apply-w")); st.weight=parseInt(b.getAttribute("data-val"),10); audit("META-LEARNING","Bobot "+stratDef(st.id).name+" diterapkan = "+st.weight+"."); renderStrategies(); save(); toast("Bobot diterapkan."); }); });
+}
+function renderSignals(){
+  var q=($("sigSearch").value||"").toUpperCase(), f=$("sigFilter").value;
+  var rows=S.signals.filter(function(s){
+    if(f!=="all"&&s.status!==f)return false;
+    return !q || s.sym.indexOf(q)>=0 || s.strat.toUpperCase().indexOf(q)>=0;
+  });
+  var b=$("sigBody");
+  if(!rows.length){ b.innerHTML='<tr><td colspan="8" class="muted">Belum ada sinyal yang cocok.</td></tr>'; }
+  else b.innerHTML=rows.slice(0,80).map(function(s){
+    var tag = s.status==="executed"?'<span class="tag ok">Dieksekusi</span>': s.status==="rejected"?'<span class="tag bad">Ditolak</span>':'<span class="tag warn">Dilewati</span>';
+    return '<tr><td class="num">'+s.tick+'</td><td>'+esc(s.t)+'</td><td><strong>'+s.sym+'</strong></td><td>'+(s.side==="—"?"—":'<span class="tag '+(s.side==="LONG"?"long":"short")+'">'+s.side+'</span>')+'</td><td>'+esc(s.strat)+'</td><td class="num">'+s.conf+'%</td><td>'+tag+'</td><td class="small">'+esc(s.note)+'</td></tr>';
+  }).join("");
+  renderCalib();
+}
+function renderCalib(){
+  var box=$("calibPanel"); if(!box)return;
+  if(!S.trades.length){ box.innerHTML='<p class="muted">Butuh trade selesai untuk menampilkan kalibrasi.</p>'; return; }
+  var buckets=[["< 60%",function(c){return c<60;}],["60–74%",function(c){return c>=60&&c<75;}],["75–89%",function(c){return c>=75&&c<90;}],["≥ 90%",function(c){return c>=90;}]];
+  var html='<div class="tblwrap"><table aria-label="Kalibrasi confidence"><thead><tr><th>Rentang Confidence</th><th class="num">Trade</th><th class="num">Win Rate Aktual</th><th>Penilaian</th></tr></thead><tbody>';
+  buckets.forEach(function(bk){
+    var ts=S.trades.filter(function(t){return bk[1](t.conf);});
+    if(!ts.length){ html+='<tr><td>'+bk[0]+'</td><td class="num">0</td><td class="num">—</td><td class="muted">Belum ada sampel</td></tr>'; return; }
+    var wr=ts.filter(function(t){return t.pnl>0;}).length/ts.length*100;
+    var mid = bk[0]==="< 60%"?55: bk[0]==="60–74%"?67: bk[0]==="75–89%"?82:93;
+    var judge = Math.abs(wr-mid)<=18 ? "Cukup terkalibrasi" : (wr<mid? "Terlalu percaya diri" : "Terlalu pesimistis");
+    html+='<tr><td>'+bk[0]+'</td><td class="num">'+ts.length+'</td><td class="num">'+wr.toFixed(1)+'%</td><td>'+judge+'</td></tr>';
+  });
+  box.innerHTML=html+'</tbody></table></div><p class="small muted">Sampel di bawah ±10 trade per rentang belum layak disimpulkan — angka akan bergerak liar.</p>';
+}
+function renderSources(){
+  var box=$("srcList");
+  box.innerHTML=SRC_DEFS.map(function(d){
+    var s=srcState(d.id);
+    return '<div class="switchrow"><div class="grow"><label><input type="checkbox" data-src="'+d.id+'" '+(s.enabled?"checked":"")+'> '+esc(d.name)+'</label></div>'
+      +'<span class="small mono">'+(s.enabled? s.latency+" ms · "+Math.round(s.health)+"% sehat" : "nonaktif")+'</span>'
+      +'<span class="tag '+(s.enabled?(s.latency>320?"warn":"ok"):"bad")+'">'+(s.enabled?(s.latency>320?"LAMBAT":"OK"):"OFF")+'</span></div>';
+  }).join("");
+  box.querySelectorAll("[data-src]").forEach(function(c){ c.addEventListener("change",function(){ var s=srcState(c.getAttribute("data-src")); s.enabled=c.checked; audit("SUMBER DATA", SRC_DEFS.filter(function(d){return d.id===s.id;})[0].name+(c.checked?" diaktifkan.":" dinonaktifkan.")); renderSources(); save(); }); });
+}
+function renderAnomalies(){
+  var box=$("anomalyPanel");
+  if(!S.anomalies.length){ box.innerHTML='<p class="muted">Belum ada anomali tercatat pada sesi ini.</p>'; return; }
+  box.innerHTML=S.anomalies.slice(0,12).map(function(a){
+    return '<div class="switchrow"><div class="grow"><strong>'+esc(a.kind)+'</strong><div class="small muted">'+esc(a.detail)+'</div></div><span class="small mono">tick '+a.tick+'</span></div>';
+  }).join("");
+}
+function renderAudit(){
+  var box=$("auditBox");
+  if(!S.audit.length){ box.textContent="— (belum ada aktivitas tercatat)"; return; }
+  box.innerHTML=S.audit.slice(0,120).map(function(a){ return '<span class="lt">['+esc(a.t)+" · tick "+a.tick+']</span> <strong>'+esc(a.action)+'</strong> '+esc(a.detail); }).join("\n");
+}
+function renderSystemBits(){
+  renderSources(); renderAnomalies(); renderAudit();
+  var map={rlRisk:"risk", rlDD:"dd", rlPos:"pos", rlConf:"conf", rlTP:"tp", rlSL:"sl"};
+  Object.keys(map).forEach(function(id){
+    var el=$(id);
+    if(el && document.activeElement!==el) el.value=S.limits[map[id]];
+  });
+}
+function renderAll(){
+  renderHeader(); renderTrading(); renderSessions(); renderAssets(); renderTrades(); renderSignals(); renderSystemBits();
+}
+
+/* ================= BACKTEST ================= */
+function seededRand(seed){ var x=seed%2147483647; if(x<=0)x+=2147483646; return function(){ x=x*16807%2147483647; return (x-1)/2147483646; }; }
+function runBacktest(stratId, days, capital, seedBase){
+  var rand=seededRand(seedBase + stratId.length*131 + days);
+  var price=100, eq=capital, peak=capital, maxDD=0, trades=0, wins=0, equitySeries=[capital];
+  var inPos=false, entry=0, dir=1;
+  var strat=stratState(stratId);
+  var skill = 0.46 + (strat? strat.weight:50)/100*0.14; /* peluang per langkah menguntungkan — murni konstruksi simulasi */
+  for(var i=0;i<days*24;i++){
+    var move=(rand()-0.5)*0.03;
+    price*= (1+move);
+    if(!inPos && rand()<0.09){ inPos=true; entry=price; dir= rand()<skill? (move>=0?1:-1) : (move>=0?-1:1); }
+    else if(inPos && rand()<0.16){
+      var ret=(price/entry-1)*dir; eq*= (1+ret*0.9); trades++; if(ret>0)wins++;
+      inPos=false; if(eq>peak)peak=eq; maxDD=Math.max(maxDD,(peak-eq)/peak*100); equitySeries.push(eq);
+    }
+  }
+  if(inPos){ var r2=(price/entry-1)*dir; eq*=(1+r2*0.9); trades++; if(r2>0)wins++; }
+  return { ret:(eq/capital-1)*100, final:eq, trades:trades, winRate: trades? wins/trades*100:0, maxDD:maxDD };
+}
+function doBacktest(walk){
+  var stratId=$("btStrategy").value, days=parseInt($("btPeriod").value,10), cap=parseFloat($("btCapital").value)||100000;
+  var name=stratDef(stratId).name;
+  if(!walk){
+    var r=runBacktest(stratId, days, cap, 987654);
+    S.backtest={mode:"backtest", strat:name, days:days, r:r, t:nowStr()};
+    $("btResult").innerHTML='<div class="okbox"><strong>Hasil Backtest — '+esc(name)+" · "+days+' hari · modal '+fmt$(cap)+'</strong>'
+      +'<div class="grid g4" style="margin-top:8px">'
+      +'<div class="kpi"><div class="l">Return</div><div class="v" style="font-size:19px" >'+fmtPct(r.ret)+'</div></div>'
+      +'<div class="kpi"><div class="l">Saldo Akhir</div><div class="v" style="font-size:19px">'+fmt$(r.final)+'</div></div>'
+      +'<div class="kpi"><div class="l">Trade</div><div class="v" style="font-size:19px">'+r.trades+'</div></div>'
+      +'<div class="kpi"><div class="l">Win Rate</div><div class="v" style="font-size:19px">'+r.winRate.toFixed(1)+'%</div></div></div>'
+      +'<p class="small" style="margin:6px 0 0">Max drawdown backtest: '+r.maxDD.toFixed(2)+'%. Data historis di sini digenerate acak — hasil ini melatih cara membaca laporan, bukan menilai strategi.</p></div>';
+    audit("BACKTEST", name+" · "+days+" hari · return "+r.ret.toFixed(2)+"% · "+r.trades+" trade.");
+  } else {
+    var seg=Math.floor(days/3);
+    var isR=runBacktest(stratId, seg*2, cap, 13579);
+    var oosR=runBacktest(stratId, seg, cap, 24680);
+    var gap=isR.ret-oosR.ret;
+    var warn = gap>12 ? '<div class="notice"><strong>⚠ Peringatan Overfitting:</strong> return in-sample ('+fmtPct(isR.ret)+') jauh di atas out-of-sample ('+fmtPct(oosR.ret)+'), selisih '+gap.toFixed(1)+' poin. Pola ini menandakan strategi mungkin hanya menghafal data latih — atau sekadar keberuntungan acak. Jangan menaikkan bobot hanya dari hasil ini.</div>'
+      : '<div class="okbox"><strong>Walk-forward selesai:</strong> selisih in-sample vs out-of-sample '+gap.toFixed(1)+' poin — masih dalam rentang yang wajar untuk data acak. Tetap bukan bukti strategi bagus.</div>';
+    $("btResult").innerHTML='<div class="tblwrap"><table aria-label="Hasil walk forward"><thead><tr><th>Segmen</th><th class="num">Periode</th><th class="num">Return</th><th class="num">Trade</th><th class="num">Win Rate</th><th class="num">Max DD</th></tr></thead><tbody>'
+      +'<tr><td>In-Sample (latih)</td><td class="num">'+(seg*2)+' hari</td><td class="num">'+fmtPct(isR.ret)+'</td><td class="num">'+isR.trades+'</td><td class="num">'+isR.winRate.toFixed(1)+'%</td><td class="num">'+isR.maxDD.toFixed(2)+'%</td></tr>'
+      +'<tr><td>Out-of-Sample (uji)</td><td class="num">'+seg+' hari</td><td class="num">'+fmtPct(oosR.ret)+'</td><td class="num">'+oosR.trades+'</td><td class="num">'+oosR.winRate.toFixed(1)+'%</td><td class="num">'+oosR.maxDD.toFixed(2)+'%</td></tr>'
+      +'</tbody></table></div>'+warn;
+    audit("WALK-FORWARD", name+" · IS "+isR.ret.toFixed(2)+"% vs OOS "+oosR.ret.toFixed(2)+"%.");
+  }
+  renderAudit(); save();
+}
+
+/* ================= EKSPOR / IMPOR ================= */
+function download(name, content, type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function toCSV(rows){
+  return rows.map(function(r){ return r.map(function(c){ var s=String(c==null?"":c); return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; }).join(","); }).join("\n");
+}
+function exportTradesCSV(){
+  var rows=[["id","waktu_tutup","tick","aset","arah","strategi","entry","exit","qty","pnl","confidence","alasan_keluar"]];
+  S.trades.forEach(function(t){ rows.push([t.id,t.closeT,t.tick,t.sym,t.side,t.strat,t.entry.toFixed(4),t.exit.toFixed(4),t.qty.toFixed(6),t.pnl.toFixed(2),t.conf,t.reason]); });
+  download("tradingbot-trades.csv", toCSV(rows), "text/csv;charset=utf-8");
+}
+function exportSignalsCSV(){
+  var rows=[["id","tick","waktu","aset","arah","strategi","confidence","status","keterangan"]];
+  S.signals.forEach(function(s){ rows.push([s.id,s.tick,s.t,s.sym,s.side,s.strat,s.conf,s.status,s.note]); });
+  download("tradingbot-signals.csv", toCSV(rows), "text/csv;charset=utf-8");
+}
+function exportAuditCSV(){
+  var rows=[["waktu","tick","aksi","detail"]];
+  S.audit.forEach(function(a){ rows.push([a.t,a.tick,a.action,a.detail]); });
+  download("tradingbot-audit.csv", toCSV(rows), "text/csv;charset=utf-8");
+}
+
+/* ================= TAB NAV ================= */
+document.querySelectorAll(".tabs [data-tab]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".tabs [data-tab]").forEach(function(b){ b.setAttribute("aria-selected", b===btn?"true":"false"); });
+    document.querySelectorAll(".tabpage").forEach(function(p){ p.classList.toggle("active", p.id==="page-"+btn.getAttribute("data-tab")); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+document.querySelectorAll(".toc a").forEach(function(a){
+  a.addEventListener("click",function(){
+    document.querySelector('[data-tab="panduan"]').click();
+  });
+});
+
+/* ================= IKAT KONTROL ================= */
+$("btnStart").addEventListener("click", startBot);
+$("btnPause").addEventListener("click", pauseBot);
+$("btnResume").addEventListener("click", resumeBot);
+$("btnStop").addEventListener("click", function(){ stopBot(); toast("Engine berhenti. Sesi ditutup, posisi terbuka dipertahankan."); });
+$("btnKill").addEventListener("click", function(){ killSwitch("tombol Emergency Stop"); });
+$("btnKill2").addEventListener("click", function(){ killSwitch("tab System"); });
+$("btnTick").addEventListener("click", function(){
+  if(S.status==="killed"){ toast("Kill switch aktif — tekan Start untuk memulai sesi baru."); return; }
+  doTick();
+});
+$("chkAuto").addEventListener("change", manageTimer);
+$("selInterval").addEventListener("change", manageTimer);
+
+var profileSel=$("selProfile");
+profileSel.innerHTML=Object.keys(PROFILES).map(function(k){ return '<option value="'+k+'">'+PROFILES[k].label+'</option>'; }).join("");
+profileSel.addEventListener("change",function(){
+  S.profile=profileSel.value;
+  if(!S.limitsCustom){ S.limits=JSON.parse(JSON.stringify(PROFILES[S.profile])); }
+  audit("PROFIL RISIKO","Diganti ke "+PROFILES[S.profile].label+(S.limitsCustom?" (batas risiko kustom tetap dipakai).":"."));
+  renderAll(); save();
+});
+$("selTier").addEventListener("change",function(){
+  S.tier=$("selTier").value;
+  audit("TIER AI","Diganti ke "+TIER_MOD[S.tier].label+".");
+  renderAll(); save();
+});
+$("btnSaveLimits").addEventListener("click",function(){
+  S.limits={ risk:Math.min(10,Math.max(0.1,parseFloat($("rlRisk").value)||1)), dd:Math.min(50,Math.max(1,parseFloat($("rlDD").value)||5)),
+    pos:Math.min(20,Math.max(1,parseInt($("rlPos").value,10)||5)), conf:Math.min(99,Math.max(10,parseInt($("rlConf").value,10)||60)),
+    tp:Math.min(6,Math.max(0.5,parseFloat($("rlTP").value)||2)), sl:Math.min(3,Math.max(0.25,parseFloat($("rlSL").value)||1)) };
+  S.limitsCustom=true;
+  $("limitsSaved").textContent="Tersimpan "+nowStr();
+  audit("BATAS RISIKO","Diperbarui: risiko "+S.limits.risk+"%/trade · DD "+S.limits.dd+"% · max posisi "+S.limits.pos+" · conf min "+S.limits.conf+"% · TP "+S.limits.tp+"×R · SL "+S.limits.sl+"×R.");
+  renderAll(); save(); toast("Batas risiko tersimpan.");
+});
+$("assetSearch").addEventListener("input", renderAssets);
+$("tradeSearch").addEventListener("input", renderTrades);
+$("tradeFilter").addEventListener("change", renderTrades);
+$("sigSearch").addEventListener("input", renderSignals);
+$("sigFilter").addEventListener("change", renderSignals);
+$("btnCsvTrades").addEventListener("click", function(){ exportTradesCSV(); audit("EKSPOR","CSV trade diunduh."); renderAudit(); save(); });
+$("btnCsvSignals").addEventListener("click", function(){ exportSignalsCSV(); audit("EKSPOR","CSV sinyal diunduh."); renderAudit(); save(); });
+$("btnCsvAudit").addEventListener("click", function(){ exportAuditCSV(); });
+$("btnMeta").addEventListener("click", renderMeta);
+$("btnCalc").addEventListener("click", function(){
+  var bal=parseFloat($("psBalance").value)||0, risk=parseFloat($("psRisk").value)||0, en=parseFloat($("psEntry").value)||0, slp=parseFloat($("psStop").value)||0;
+  var box=$("psResult");
+  if(bal<=0||en<=0||slp<=0||en===slp){ box.style.display="block"; box.textContent="Periksa input: saldo, entry, dan stop harus angka positif dan entry ≠ stop."; return; }
+  var riskUsd=bal*risk/100, dist=Math.abs(en-slp), qty=riskUsd/dist, notional=qty*en;
+  box.style.display="block";
+  box.innerHTML="<strong>Hasil:</strong> Jumlah risiko <strong>"+fmt$(riskUsd)+"</strong> · Jarak stop "+fmtPrice(dist)+" · Qty <strong>"+qty.toFixed(6)+"</strong> unit · Nilai posisi <strong>"+fmt$(notional)+"</strong> ("+(notional/bal*100).toFixed(1)+"% dari saldo). Bila stop tersentuh, kerugian ≈ "+fmt$(riskUsd)+" sesuai rencana.";
+});
+$("btnBacktest").addEventListener("click", function(){ doBacktest(false); });
+$("btnWalk").addEventListener("click", function(){ doBacktest(true); });
+$("btnExportJson").addEventListener("click", function(){
+  audit("EKSPOR","JSON semua data diunduh.");
+  download("tradingbot-data.json", JSON.stringify(S,null,2), "application/json");
+  renderAudit(); save();
+});
+$("btnExportCsvAll").addEventListener("click", function(){ exportTradesCSV(); exportSignalsCSV(); exportAuditCSV(); audit("EKSPOR","CSV trade, sinyal, dan audit diunduh."); renderAudit(); save(); });
+$("fileImport").addEventListener("change", function(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var d=JSON.parse(rd.result);
+      if(!d || typeof d.cash!=="number" || !d.assets || !d.strategies) throw new Error("format");
+      S=Object.assign(defaultState(), d);
+      if(S.status==="running") S.status="paused";
+      posSeq=S.positions.reduce(function(m,p){return Math.max(m,p.id);},0);
+      tradeSeq=S.trades.reduce(function(m,t){return Math.max(m,t.id);},0);
+      sigSeq=S.signals.reduce(function(m,s){return Math.max(m,s.id);},0);
+      audit("IMPOR","Data dipulihkan dari file JSON ("+f.name+").");
+      syncControls(); setStatus(S.status==="killed"?"killed":"stopped"); if(S.status==="paused") setStatus("paused");
+      renderAll(); renderStrategies(); save();
+      toast("Impor berhasil — data dipulihkan.");
+    }catch(e){ toast("Impor gagal: file bukan ekspor TradingBot yang valid."); }
+    ev.target.value="";
+  };
+  rd.readAsText(f);
+});
+$("btnDownloadHtml").addEventListener("click", function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  download("tradingbot.html", html, "text/html;charset=utf-8");
+  audit("EKSPOR","File HTML mandiri diunduh untuk hosting permanen."); renderAudit(); save();
+  toast("File tradingbot.html terunduh — lihat Panduan bagian 15 untuk hosting GitHub Pages.");
+});
+$("btnReset").addEventListener("click", function(){
+  $("resetConfirm").innerHTML='<div class="notice"><strong>Hapus SEMUA data simulasi di browser ini?</strong> Saldo kembali ke $100.000 dan seluruh riwayat hilang. Tindakan ini tidak bisa dibatalkan.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger small" id="btnResetYes">Ya, Reset Semua</button><button class="btn small" id="btnResetNo">Batal</button></div></div>';
+  $("btnResetYes").addEventListener("click", function(){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    S=defaultState(); posSeq=0; tradeSeq=0; sigSeq=0;
+    audit("RESET","Semua data simulasi dihapus; kembali ke modal awal.");
+    syncControls(); setStatus("stopped");
+    renderAll(); renderStrategies(); save();
+    $("resetConfirm").innerHTML="";
+    toast("Data direset. Modal kembali $100.000.");
+  });
+  $("btnResetNo").addEventListener("click", function(){ $("resetConfirm").innerHTML=""; });
+});
+
+function syncControls(){
+  profileSel.value=S.profile;
+  $("selTier").value=S.tier;
+  var bt=$("btStrategy");
+  bt.innerHTML=STRAT_DEFS.map(function(d){ return '<option value="'+d.id+'">'+esc(d.name)+'</option>'; }).join("");
+}
+
+/* ================= INIT ================= */
+var had=load();
+posSeq=S.positions.reduce(function(m,p){return Math.max(m,p.id);},0);
+tradeSeq=S.trades.reduce(function(m,t){return Math.max(m,t.id);},0);
+sigSeq=S.signals.reduce(function(m,s){return Math.max(m,s.id);},0);
+syncControls();
+setStatus(S.status);
+if(!had){ audit("INISIALISASI","Aplikasi TradingBot (simulasi) dimuat pertama kali. Modal awal $100.000."); }
+else { audit("MUAT ULANG","Status terakhir dipulihkan dari penyimpanan browser."); }
+renderAll(); renderStrategies(); save();
+</script>
+</body>
+</html>

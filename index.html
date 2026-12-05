@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<title>TradingBot v2.2 — Paper Trading dengan Harga Bursa Asli (LIVE)</title>
+<title>QBit v3.0 — Paper Trading dengan Harga Bursa Asli (LIVE)</title>
 <style>
 :root{
   --bg:#f2f5f9; --bg2:#e8edf4; --panel:#ffffff; --panel2:#f6f8fb;
@@ -173,7 +173,7 @@ footer{margin-top:28px;border-top:2px solid var(--line);padding-top:14px;font-si
 .adet{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:18px}
 @media(max-width:980px){.adet{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.adet{grid-template-columns:1fr}}
-.adet .big-price{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1.1;margin:4px 0}
+.adet .big-price,.big-price{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1.1;margin:4px 0}
 .adet .pair-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .chgpill{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13.5px;padding:3px 10px;border-radius:999px}
 .chgpill.up{color:var(--green-d);background:var(--green-bg)} .chgpill.dn{color:var(--red-d);background:var(--red-bg)}
@@ -192,6 +192,61 @@ footer{margin-top:28px;border-top:2px solid var(--line);padding-top:14px;font-si
 .ob-spread{display:flex;justify-content:space-between;padding:7px 12px;font-size:12.5px;color:var(--ink2);background:var(--panel2);border-bottom:1px solid var(--line);font-family:var(--mono)}
 tr.selrow{background:var(--blue-bg)!important}
 #assetBody tr{cursor:pointer}
+/* ===== Grafik candlestick (v3.0) ===== */
+.chartbox{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:12px 12px 8px;background:var(--panel)}
+.chart-ctrls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
+.chart-ctrls .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel2);border:1.5px solid var(--line2);border-radius:9px;padding:3px;gap:3px}
+.seg button{background:none;border:none;border-radius:7px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink2);min-height:38px}
+.seg button:hover{color:var(--blue-d)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.chart-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.chart-meta .staleflag{color:var(--red-d);font-weight:800}
+.chart-readout{font-family:var(--mono);font-size:12.5px;background:var(--panel2);border:1px dashed var(--line2);border-radius:8px;padding:7px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:3px 16px;min-height:38px;align-items:center}
+.chart-readout b{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2)}
+.chart-readout .up{color:var(--green-d);font-weight:700}.chart-readout .dn{color:var(--red-d);font-weight:700}
+svg.cchart{width:100%;height:auto;display:block;touch-action:pan-y}
+svg.cchart text{font-family:var(--sans)}
+.chart-err{background:var(--red-bg);border:1px solid #f3b8ba;border-radius:9px;padding:12px 14px;font-size:13.5px}
+.chart-load{padding:26px 10px;text-align:center;color:var(--ink2);font-size:13.5px}
+@media(max-width:820px){
+  .chartbox{padding:10px 8px 6px}
+  .chart-ctrls{gap:6px 8px}
+  .seg button{padding:6px 10px;font-size:12.5px;min-height:40px}
+  .chart-readout{font-size:11.5px;gap:2px 10px}
+}
+/* ===== Ruang kerja Chart v3.0 ===== */
+.chart-tools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}
+.tbtn{border:1.5px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:700;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--blue);color:var(--blue-d)}
+.tbtn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tbtn.warn-on{background:var(--amber-bg);border-color:#ecd28a;color:var(--amber)}
+.chart-tools select{padding:6px 8px;font-size:13px;min-height:38px}
+.indpanel{border:1px dashed var(--line2);border-radius:9px;padding:10px 12px;margin:0 0 10px;background:var(--panel2)}
+.indgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px 16px}
+.indrow{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:4px 0}
+.indrow input[type="number"]{width:62px;padding:4px 6px;font-size:12.5px;min-height:34px}
+.indrow .muted{font-weight:500}
+.replaybar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--blue-bg);border:1px solid #b9d2f7;border-radius:9px;padding:8px 10px;margin:0 0 10px}
+.replaybar .rbtn{border:1.5px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:8px;min-width:42px;min-height:38px;font-weight:800;font-size:14px;padding:4px 10px}
+.replaybar .rbtn:hover{background:var(--blue);color:#fff}
+.alertbox{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-top:12px;background:var(--panel)}
+.alertrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.alertrow:last-child{border-bottom:none}
+.alertrow.hit{background:var(--amber-bg);border-radius:8px;padding-left:8px;padding-right:8px}
+.panels{display:grid;gap:12px;margin-top:12px}
+.panels.l2{grid-template-columns:1fr 1fr}
+.panels.l4{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.panels.l2,.panels.l4{grid-template-columns:1fr}}
+.panelchart{border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--panel)}
+.panelchart .phead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.panelchart .phead select{padding:5px 8px;font-size:13px;min-height:38px}
+.chartbox:fullscreen{background:var(--panel);overflow:auto;padding:16px}
+.hmap{display:flex;flex-wrap:wrap;gap:6px}
+.hmtile{border:none;border-radius:10px;padding:10px 12px;color:#fff;text-align:left;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;font-family:var(--sans)}
+.hmtile b{font-size:15px}
+.hmtile span{font-family:var(--mono);font-size:12.5px;opacity:.95}
+.drawhint{font-size:12px;color:var(--blue-d);background:var(--blue-bg);border-radius:7px;padding:5px 9px;font-weight:600}
 /* ===== Manual ===== */
 .manual{max-width:860px}
 .manual h2{font-size:23px;font-weight:800;margin:26px 0 6px;border-bottom:2px solid var(--blue);padding-bottom:5px;color:var(--ink)}
@@ -269,7 +324,7 @@ tr.selrow{background:var(--blue-bg)!important}
   #page-assets td{padding:11px 5px}
   #page-assets td svg{width:62px;height:22px}
   #page-assets .coin{width:30px;height:30px;flex-basis:30px;font-size:12.5px;margin-right:6px}
-  .adet .big-price{font-size:27px}
+  .adet .big-price,.big-price{font-size:27px}
   .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
   /* Bilah aksi cepat */
   .mobar{display:flex;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 6px 22px rgba(10,37,64,.16)}
@@ -305,10 +360,10 @@ tr.selrow{background:var(--blue-bg)!important}
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
-      <div class="mark" aria-hidden="true">TB</div>
+      <div class="mark" aria-hidden="true">Q</div>
       <div>
-        <h1>TradingBot <span class="live-badge">● Live Data</span> <span class="sim-badge">Paper Trading</span></h1>
-        <p>Control Room Paper Trading — Harga bursa ASLI dari exchange · Tanpa API key · Tanpa order sungguhan · v2.2 · by Quietlyhazy · 5 Des 2026</p>
+        <h1>QBit <span class="live-badge">● Live Data</span> <span class="sim-badge">Paper Trading</span></h1>
+        <p>Control Room Paper Trading — Harga bursa ASLI dari exchange · Tanpa API key · Tanpa order sungguhan · v3.0 · by Quietlyhazy · 5 Des 2026</p>
       </div>
     </div>
     <div class="topstats" role="status" aria-label="Ringkasan akun paper trading">
@@ -384,6 +439,10 @@ tr.selrow{background:var(--blue-bg)!important}
     <div class="panel" style="margin-bottom:14px">
       <div class="strip-head"><h2>Pasar Sekilas — Harga Live</h2><span class="small muted">Ketuk satu koin untuk membuka detailnya di tab Market.</span></div>
       <div class="mktstrip" id="mktStrip" aria-label="Strip harga pasar live"></div>
+    </div>
+    <div class="panel" style="margin-bottom:14px">
+      <div class="strip-head"><h2>Peta Panas Pasar (Heatmap)</h2><span class="small muted">Ukuran petak mengikuti <strong>nilai volume 24 jam (quote volume)</strong> — bukan kapitalisasi pasar. Warna &amp; angka = perubahan 24 jam. Ketuk petak untuk membuka detail asetnya.</span></div>
+      <div class="hmap" id="heatMap" aria-label="Heatmap pasar berdasarkan quote volume dan perubahan 24 jam"><span class="muted small">Menghubungkan ke exchange…</span></div>
     </div>
     <div class="grid g4" id="kpiRow">
       <div class="panel kpi"><div class="l">Ekuitas (mark harga live)</div><div class="v" id="kEquity">—</div><div class="small muted" id="kEquitySub">Modal awal $100.000</div></div>
@@ -529,8 +588,33 @@ tr.selrow{background:var(--blue-bg)!important}
       <p class="sub">Semua angka di tabel ini adalah data bursa <strong>ASLI</strong>: harga terakhir, perubahan 24 jam, high/low 24 jam, volume, quote volume, bid/ask &amp; spread dari <span id="assetSrcLabel">Binance Vision</span>. RSI(14) dan momentum dihitung dari klines 1 jam asli. Grafik mini (sparkline) langsung diisi dari klines historis REST untuk kedelapan aset begitu halaman dibuka, lalu titik harga live ditambahkan di ujungnya pada setiap update — grafik tidak menunggu tick WebSocket terkumpul dulu.</p>
       <div class="toolbar">
         <input type="search" id="assetSearch" placeholder="Cari aset… (mis. BTC)" aria-label="Cari aset" style="min-width:200px">
+        <select id="scrSort" aria-label="Urutkan screener">
+          <option value="default">Urutan: Bawaan (favorit dulu)</option>
+          <option value="chgDesc">Perubahan 24j: tertinggi</option>
+          <option value="chgAsc">Perubahan 24j: terendah</option>
+          <option value="volDesc">Volume nilai: terbesar</option>
+          <option value="rsiDesc">RSI: tertinggi</option>
+          <option value="rsiAsc">RSI: terendah</option>
+          <option value="priceDesc">Harga: tertinggi</option>
+        </select>
+        <select id="scrFilter" aria-label="Filter screener">
+          <option value="all">Filter: Semua</option>
+          <option value="up">Hanya yang naik</option>
+          <option value="down">Hanya yang turun</option>
+          <option value="oversold">RSI oversold (&lt;30)</option>
+          <option value="overbought">RSI overbought (&gt;70)</option>
+        </select>
         <span class="sp"></span>
         <span class="small muted" id="assetTickInfo">Menunggu data live pertama…</span>
+      </div>
+      <div class="toolbar" role="group" aria-label="Preset screener">
+        <span class="small muted" style="font-weight:700">Preset:</span>
+        <button class="btn small" data-preset="gainers">🚀 Top Gainers</button>
+        <button class="btn small" data-preset="losers">📉 Top Losers</button>
+        <button class="btn small" data-preset="volume">💧 Volume Tertinggi</button>
+        <button class="btn small" data-preset="rsiHigh">RSI Tertinggi</button>
+        <button class="btn small" data-preset="rsiLow">RSI Terendah</button>
+        <button class="btn small" data-preset="reset">↺ Reset</button>
       </div>
       <div class="tblwrap"><table aria-label="Daftar aset live">
         <thead><tr><th><span aria-hidden="true" style="color:#e8a100;font-size:14px">★</span><span class="sr-only">Favorit</span></th><th>Pasangan</th><th class="num">Harga Terakhir</th><th class="num">Perubahan 24j</th><th class="num">High 24j</th><th class="num">Low 24j</th><th class="num">Volume 24j</th><th class="num">Nilai Vol ($)</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Spread</th><th class="num">RSI 1j</th><th>Grafik</th></tr></thead>
@@ -679,8 +763,8 @@ tr.selrow{background:var(--blue-bg)!important}
   <!-- ================= TAB: PANDUAN ================= -->
   <section class="tabpage" id="page-panduan" role="tabpanel" aria-labelledby="tabbtn-panduan">
     <div class="manual">
-      <h2 style="border:none;margin-bottom:2px">Modul Penggunaan TradingBot — v2.2</h2>
-      <p class="muted" style="margin-top:0">Panduan lengkap, diperbarui 5 Desember 2026: edisi harga bursa asli (v2.0) dengan tampilan baru ala bursa kripto Indonesia dan navigasi handphone (v2.2). Baca bagian 1–3 sebelum menekan Start pertama kali.</p>
+      <h2 style="border:none;margin-bottom:2px">Modul Penggunaan QBit — v3.0</h2>
+      <p class="muted" style="margin-top:0">Panduan lengkap, diperbarui 5 Desember 2026: edisi harga bursa asli dengan tampilan ala bursa kripto Indonesia, navigasi handphone, dan <strong>ruang kerja Chart lanjutan (v3.0)</strong> — grafik candlestick penuh, indikator, alat gambar, alert harga, screener, heatmap, putar ulang, dan multi-panel. Baca bagian 1–3 sebelum menekan Start pertama kali; fitur chart dijelaskan di bagian 23–26.</p>
       <nav class="toc" aria-label="Daftar isi panduan">
         <a href="#p-ringkas">1 · Ringkasan Aplikasi</a>
         <a href="#p-live">2 · Data Live: Sumber &amp; Kejujuran Status</a>
@@ -704,10 +788,14 @@ tr.selrow{background:var(--blue-bg)!important}
         <a href="#p-glosarium">20 · Glosarium</a>
         <a href="#p-workflow">21 · Workflow yang Disarankan</a>
         <a href="#p-navigasi">22 · Navigasi v2.2 — Desktop &amp; Handphone</a>
+        <a href="#p-chart">23 · Ruang Kerja Chart v3.0</a>
+        <a href="#p-indikator">24 · Indikator &amp; Alat Gambar</a>
+        <a href="#p-alert">25 · Alert, Screener, Heatmap &amp; Ringkasan Simbol</a>
+        <a href="#p-batasan">26 · Batasan — Yang Tidak Termasuk</a>
       </nav>
 
       <h2 id="p-ringkas">1 · Ringkasan Aplikasi</h2>
-      <p>TradingBot v2.2 adalah <strong>control room paper trading dengan harga bursa asli</strong>: seluruh harga pasar ditarik langsung dari API publik exchange secara real-time, sementara uang dan keputusan trading-nya adalah simulasi (paper) yang dinilai memakai harga asli tersebut. Kamu belajar mekanisme bot trading sungguhan — sinyal dari banyak strategi, validasi pipeline risiko, buka/tutup posisi, pencatatan lengkap — tanpa risiko finansial dan tanpa order sungguhan.</p>
+      <p>QBit v3.0 adalah <strong>control room paper trading dengan harga bursa asli</strong>: seluruh harga pasar ditarik langsung dari API publik exchange secara real-time, sementara uang dan keputusan trading-nya adalah simulasi (paper) yang dinilai memakai harga asli tersebut. Kamu belajar mekanisme bot trading sungguhan — sinyal dari banyak strategi, validasi pipeline risiko, buka/tutup posisi, pencatatan lengkap — tanpa risiko finansial dan tanpa order sungguhan. Sejak v3.0, tab Market juga menjadi <strong>ruang kerja chart lanjutan</strong>: grafik candlestick OHLC asli dengan banyak tipe tampilan, timeframe 1 menit sampai 1 minggu, indikator teknikal, alat gambar, alert harga, screener, heatmap, putar ulang candle, dan multi-panel (bagian 23–26).</p>
       <ul>
         <li><strong>Harga LIVE:</strong> 8 pasangan spot USDT (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK) dari Binance Vision; fallback otomatis ke OKX.</li>
         <li><strong>2 proses:</strong> Engine (eksekusi paper) + Watchdog (pengawas data &amp; risiko dengan kill switch).</li>
@@ -868,7 +956,7 @@ tr.selrow{background:var(--blue-bg)!important}
       <h2 id="p-hosting">16 · Hosting Permanen (GitHub Pages)</h2>
       <p>Aplikasi ini adalah <strong>satu file HTML mandiri</strong> — tampilan, logika paper trading, dan panduan ada di dalamnya; data pasar ditarik langsung dari API publik exchange oleh browser pengunjung, jadi tidak butuh server maupun API key:</p>
       <ol>
-        <li>Di tab <strong>System</strong>, klik <span class="kbd">⬇ Unduh File HTML Mandiri</span> → dapatkan <code>tradingbot.html</code> (ubah namanya menjadi <code>index.html</code>).</li>
+        <li>Di tab <strong>System</strong>, klik <span class="kbd">⬇ Unduh File HTML Mandiri</span> → dapatkan <code>qbit.html</code> (ubah namanya menjadi <code>index.html</code>).</li>
         <li>Buat repository GitHub publik, misalnya <code>tradingbot</code>, dan unggah file sebagai <code>index.html</code>.</li>
         <li>Buka <strong>Settings → Pages</strong>, Source: <em>Deploy from a branch</em>, Branch: <em>main</em>, folder <em>/ (root)</em>, Save.</li>
         <li>Tunggu 1–2 menit. Alamat permanenmu: <code>https://&lt;username&gt;.github.io/tradingbot/</code>.</li>
@@ -947,13 +1035,13 @@ tr.selrow{background:var(--blue-bg)!important}
       <div class="callout"><strong>Selamat belajar.</strong> Ingat selalu: HARGA ASLI, UANG SIMULASI — tanpa API key, tanpa order sungguhan, tanpa jaminan keuntungan.</div>
 
       <h2 id="p-navigasi">22 · Navigasi v2.2 — Desktop &amp; Handphone</h2>
-      <p>Sejak v2.2 tampilan TradingBot mengikuti pola bursa kripto Indonesia yang sudah akrab: permukaan putih bersih, teks navy, tombol utama biru, hijau untuk beli/positif, merah untuk jual/negatif. Nama menu disederhanakan menjadi Bahasa Indonesia sehari-hari. Semua fitur dan data live dari v2.0 tetap sama — yang berubah hanya cara menavigasinya.</p>
+      <p>Sejak v2.2 tampilan QBit mengikuti pola bursa kripto Indonesia yang sudah akrab: permukaan putih bersih, teks navy, tombol utama biru, hijau untuk beli/positif, merah untuk jual/negatif. Nama menu disederhanakan menjadi Bahasa Indonesia sehari-hari. Semua fitur dan data live dari v2.0 tetap sama — yang berubah hanya cara menavigasinya.</p>
       <h3>Di desktop / laptop</h3>
       <ul>
-        <li><strong>Header atas</strong> selalu terlihat: logo TradingBot by Quietlyhazy, status LIVE/PAPER, saldo kas, ekuitas, P&amp;L, dan status bot.</li>
+        <li><strong>Header atas</strong> selalu terlihat: logo QBit by Quietlyhazy, status LIVE/PAPER, saldo kas, ekuitas, P&amp;L, dan status bot.</li>
         <li><strong>Bilah menu</strong> di bawah header berisi 8 menu: <strong>Beranda</strong> (ringkasan, kurva ekuitas, posisi, kalkulator sizing, backtest), <strong>Market</strong> (tabel harga live + detail aset), <strong>Bot</strong> (riwayat sesi bot), <strong>Strategi</strong>, <strong>Sinyal</strong>, <strong>Riwayat</strong> (ledger trade), <strong>Sistem</strong>, dan <strong>Panduan</strong>.</li>
         <li><strong>Strip Pasar Sekilas</strong> di Beranda menampilkan harga semua koin dalam kartu kecil — klik satu koin untuk membuka detailnya.</li>
-        <li><strong>Detail aset</strong> di tab Market: harga besar, perubahan 24 jam, grafik klines 1 jam, statistik 24 jam, dan panel Bid/Ask terbaik. Klik baris koin mana pun di tabel untuk mengganti aset yang ditampilkan. Tabel Market punya kolom <strong>bintang favorit</strong> (koin favorit naik ke urutan atas) dan sel pasangan gabungan (mis. BTC/USDT + nama lengkapnya).</li>
+        <li><strong>Detail aset</strong> di tab Market: harga besar, perubahan 24 jam, grafik candlestick OHLC asli dengan ruang kerja chart v3.0 (bagian 23–25), statistik 24 jam, dan panel Bid/Ask terbaik. Klik baris koin mana pun di tabel untuk mengganti aset yang ditampilkan. Tabel Market punya kolom <strong>bintang favorit</strong> (koin favorit naik ke urutan atas) dan sel pasangan gabungan (mis. BTC/USDT + nama lengkapnya).</li>
         <li><strong>Panel Beli / Jual (Paper)</strong> di tab Market meniru panel order bursa: saldo tersedia, kolom harga (mengikuti Ask untuk Beli dan Bid untuk Jual), kolom jumlah, tombol persentase 25/50/75/100%, dan estimasi unit. Tombolnya membuka posisi paper LONG/SHORT yang tercatat seperti posisi bot — tetap simulasi, bukan order sungguhan.</li>
         <li><strong>Sparkline selalu terisi:</strong> grafik mini di tabel Market di-seed langsung dari klines historis REST (48 candle 1 jam terakhir) untuk semua 8 aset saat halaman dibuka — termasuk saat WebSocket tidak tersedia dan aplikasi berjalan dengan polling REST — kemudian titik harga live ditambahkan di ujung deret pada setiap pembaruan harga.</li>
       </ul>
@@ -966,11 +1054,80 @@ tr.selrow{background:var(--blue-bg)!important}
         <li>Semua tombol berukuran sentuh minimal 44px dan teks dibuat 14–16px agar nyaman dibaca dan diketuk di layar kecil.</li>
       </ul>
       <div class="callout"><strong>Data paper aman:</strong> perubahan tampilan v2.2 tidak mengubah format penyimpanan — saldo, posisi, sesi, sinyal, dan riwayat dari v2.0 terbaca seperti biasa.</div>
+
+      <h2 id="p-chart">23 · Ruang Kerja Chart v3.0</h2>
+      <p>Sejak v3.0 aplikasi bernama <strong>QBit</strong> (sebelumnya QBit) dan tab <strong>Market → Detail Aset</strong> menjadi ruang kerja chart lengkap. Pola fungsionalnya terinspirasi platform charting populer, tetapi seluruhnya dibangun ulang secara mandiri (clean-room): tidak memakai logo, aset, kode, data komunitas, atau merek platform mana pun. Semua candle adalah <strong>OHLC asli</strong> dari Binance Vision (utama) atau OKX (fallback) — sumber aktif selalu tertulis di bawah grafik.</p>
+      <ul>
+        <li><strong>Pencarian simbol</strong> — ketik simbol/nama koin di kolom Cari Simbol; koin favorit bertanda ★ dan lima simbol terakhir yang kamu buka tampil sebagai tombol cepat.</li>
+        <li><strong>9 tipe grafik</strong> — Candlestick (bawaan), Hollow Candles, Garis, Step Line, Area, Baseline (garis dasar = close pertama yang tampil; hijau di atas, merah di bawah), Bar OHLC, Column, dan Heikin Ashi (dihitung dari OHLC asli dengan rumus standar).</li>
+        <li><strong>7 timeframe</strong> — 1m, 5m, 15m, 1J, 4J, 1 Hari, 1 Minggu. Mengganti timeframe mengambil candle asli timeframe itu (200 candle terakhir); indikator bot, sparkline, dan backtest tetap memakai jalurnya sendiri seperti sebelumnya.</li>
+        <li><strong>Crosshair &amp; readout</strong> — arahkan kursor atau sentuh candle mana pun: panel baca menampilkan waktu (WIB), Open/High/Low/Close, perubahan %, dan volume candle itu. Di bawah harga ada batang <strong>volume</strong> berwarna mengikuti arah candle, garis putus-putus <strong>harga terakhir</strong> dengan label di sumbu kanan, sumbu harga, dan sumbu waktu WIB.</li>
+        <li><strong>Bandingkan (compare)</strong> — pilih aset kedua untuk overlay garis ungu putus-putus: perubahan % ternormalisasi dari candle pertama yang tampil, dengan skala sendiri (tertulis di legenda). Berguna membandingkan kekuatan relatif dua koin pada timeframe yang sama.</li>
+        <li><strong>Multi-panel</strong> — tombol Panel 1/2/4 menampilkan 1–3 grafik mini candlestick tambahan di bawah grafik utama; tiap panel bisa diganti asetnya dan mengikuti timeframe grafik utama. Di handphone panel menumpuk ke bawah.</li>
+        <li><strong>Putar Ulang (replay)</strong> — tombol ⏪ Putar Ulang memotong grafik di tengah deret candle historis yang sudah dimuat; gunakan ⏮ ◀ ▶| ⏭, tombol Putar/Jeda, dan kecepatan 0,5×–4× untuk mempelajari pergerakan candle demi candle. Tombol ✕ Keluar mengembalikan tampilan live.</li>
+        <li><strong>Layar Penuh</strong> — memperbesar area chart memakai fullscreen browser (bila diizinkan tampilan embed).</li>
+        <li><strong>Ekspor PNG</strong> — mengunduh gambar grafik yang sedang tampil (termasuk indikator &amp; gambar). <strong>CSV Candle</strong> — mengunduh seluruh candle yang dimuat (waktu ISO &amp; WIB, O/H/L/C, volume) untuk diolah di spreadsheet.</li>
+        <li><strong>Layout bernama &amp; hash URL</strong> — simpan kombinasi tipe grafik, timeframe, indikator, pembanding, dan jumlah panel sebagai layout bernama (tersimpan di browser), lalu muat/hapus dari daftar. Simbol, timeframe, dan tipe grafik juga ditulis ke hash URL (<code>#sym=ETH&amp;tf=15m&amp;type=line</code>) sehingga membuka ulang alamat dengan hash yang sama memulihkan tampilan itu.</li>
+        <li><strong>Kejujuran data</strong> — bila kedua exchange gagal, grafik menampilkan pesan error dan tombol coba lagi; candle lama yang sudah tampil diberi label gagal memperbarui. Tidak ada candle buatan dalam kondisi apa pun, dan status STALE tetap menandai garis harga terakhir.</li>
+      </ul>
+
+      <h2 id="p-indikator">24 · Indikator &amp; Alat Gambar</h2>
+      <h3>Indikator (tombol 📊 Indikator)</h3>
+      <ul>
+        <li><strong>Overlay harga:</strong> SMA (periode bisa diubah), EMA, Bollinger Bands (periode &amp; × deviasi), VWAP — dihitung kumulatif dari jendela candle yang sedang dimuat, jadi nilainya mengikuti timeframe &amp; jumlah data yang tampil.</li>
+        <li><strong>Subpanel di bawah volume:</strong> RSI, Stochastic (%K &amp; %D), MACD (garis, sinyal, histogram), ATR, dan OBV. Setiap indikator bisa dinyalakan/dimatikan dan parameternya diubah; pilihanmu tersimpan otomatis.</li>
+        <li>Semua indikator dihitung di browser dari candle asli — tidak ada server dan tidak ada angka contoh.</li>
+      </ul>
+      <h3>Alat gambar</h3>
+      <ul>
+        <li><strong>Garis Tren, Garis Horizontal, Fibonacci Retracement, Kotak</strong> — pilih alat, lalu klik-seret (atau sentuh-seret) pada grafik. Garis horizontal cukup satu klik pada harga.</li>
+        <li><strong>Teks</strong> — isi teks pada kolom “Isi teks gambar…”, pilih alat Teks, lalu tap posisi pada grafik.</li>
+        <li><strong>Ukur</strong> — seret untuk membaca perubahan %, jumlah candle, dan selisih harga antara dua titik.</li>
+        <li><strong>Posisi Long / Short</strong> — seret dari harga entry ke target: kotak hijau menunjukkan zona target, kotak merah zona stop dengan asumsi R:R 1:1 (tertulis pada gambar).</li>
+        <li><strong>Hapus Gambar</strong> — mode hapus: klik gambar yang ingin dibuang. <strong>🗑 Hapus Semua Gambar</strong> membersihkan gambar pada simbol+timeframe aktif.</li>
+        <li><strong>👁 Sembunyikan Gambar</strong> menyembunyikan sementara tanpa menghapus; <strong>🔒 Kunci Gambar</strong> mencegah gambar diubah/dihapus sampai kunci dibuka.</li>
+        <li>Gambar disimpan <strong>per simbol + timeframe</strong> di browser ini (localStorage), jadi gambar BTC 1J tidak tercampur dengan ETH 15m, dan tetap ada saat halaman dibuka lagi.</li>
+      </ul>
+
+      <h2 id="p-alert">25 · Alert, Screener, Heatmap &amp; Ringkasan Simbol</h2>
+      <h3>Alert harga</h3>
+      <ul>
+        <li>Empat kondisi: <strong>Menembus ke atas</strong> dan <strong>Menembus ke bawah</strong> (crossing — hanya terpicu saat harga melewati garis target), serta <strong>Berada di atas (≥)</strong> dan <strong>Berada di bawah (≤)</strong>. Opsi <strong>Sekali saja</strong> menandai alert selesai setelah terpicu pertama kali; tanpa opsi itu alert tetap tercatat TERPICU dan tidak berteriak berulang.</li>
+        <li>Saat terpicu: pemberitahuan muncul di dalam aplikasi (toast), tercatat di Audit Log, garis target kuning tampil di grafik selama alert aktif, dan — bila kamu menekan tombol <strong>Notifikasi Browser</strong> dan memberi izin — juga sebagai notifikasi sistem browser. Izin ditolak browser? Alert tetap bekerja di dalam aplikasi.</li>
+        <li>Alert tersimpan di browser ini dan hanya diperiksa selama halaman QBit terbuka (aplikasi statis tanpa server — lihat bagian 26).</li>
+      </ul>
+      <h3>Screener Market</h3>
+      <ul>
+        <li>Di atas tabel Market ada pilihan <strong>Urutan</strong> (perubahan 24j, volume nilai, RSI, harga) dan <strong>Filter</strong> (naik saja, turun saja, RSI oversold &lt;30, overbought &gt;70), plus preset sekali klik: <strong>Top Gainers, Top Losers, Volume Tertinggi, RSI Tertinggi, RSI Terendah</strong>, dan Reset. Semua dihitung dari data live asli kedelapan aset.</li>
+      </ul>
+      <h3>Heatmap (Beranda)</h3>
+      <ul>
+        <li>Petak tiap koin: <strong>ukuran mengikuti nilai volume 24 jam (quote volume)</strong> — sengaja bukan kapitalisasi pasar karena QBit tidak menarik data kapitalisasi; warna &amp; angka menunjukkan perubahan 24 jam. Ketuk petak untuk membuka detail asetnya.</li>
+      </ul>
+      <h3>Ringkasan Simbol (di bawah grafik)</h3>
+      <ul>
+        <li><strong>Performa</strong> — perubahan harga 24 jam, 1 Minggu, 1 Bulan, 3 Bulan, dan 1 Tahun dihitung dari 400 candle harian asli; rentang yang datanya belum cukup ditandai apa adanya.</li>
+        <li><strong>Sinyal teknis</strong> — dua kelompok: <strong>Osilator</strong> (RSI, Stochastic basis close, MACD histogram, Momentum) dan <strong>Rata-rata Bergerak</strong> (harga vs SMA/EMA 10/20/50), masing-masing dilabeli Beli/Jual/Netral dengan hitungan ringkasnya. Ini ringkasan indikatif dari rumus standar, bukan saran keuangan.</li>
+        <li><strong>Musiman</strong> — rata-rata return harian dikelompokkan per bulan kalender dari candle harian yang sama (sampel ±1 tahun dari 400 candle), ditampilkan sebagai batang hijau/merah per bulan beserta jumlah sampelnya di keterangan.</li>
+      </ul>
+
+      <h2 id="p-batasan">26 · Batasan — Yang Tidak Termasuk</h2>
+      <p>QBit adalah aplikasi web statis satu file yang berjalan sepenuhnya di browser kamu. Demi kejujuran, berikut hal-hal dari platform charting besar yang <strong>tidak</strong> ada di sini:</p>
+      <ul>
+        <li><strong>Tanpa komunitas &amp; ide publik</strong> — tidak ada feed ide trading, komentar, atau profil pengguna dari platform mana pun.</li>
+        <li><strong>Tanpa kompatibilitas Pine Script</strong> — indikator/strategi kustom berbahasa Pine tidak bisa dijalankan; strategi QBit adalah 10 strategi bawaan di tab Strategi.</li>
+        <li><strong>Tanpa berita berlisensi &amp; kalender ekonomi pihak ketiga</strong> — konteks pasar hanya dari Fear &amp; Greed Index dan data derivatif Hyperliquid seperti sebelumnya.</li>
+        <li><strong>Tanpa sinkronisasi cloud &amp; akun</strong> — layout, gambar, alert, favorit, dan data paper tersimpan hanya di localStorage browser ini; berpindah perangkat memakai Ekspor/Impor JSON (bagian 17). Tidak ada login.</li>
+        <li><strong>Tanpa integrasi broker/exchange untuk order</strong> — koneksi ke Binance/OKX hanya membaca data publik (read-only). Semua trading tetap PAPER: tidak ada order sungguhan, tidak ada API key.</li>
+        <li><strong>Alert &amp; bot hanya berjalan saat halaman terbuka</strong> — tidak ada server latar; menutup tab menghentikan pemeriksaan alert dan siklus bot sampai halaman dibuka lagi.</li>
+        <li><strong>Jumlah aset terbatas 8 pasangan spot USDT</strong> dan candle per grafik 200 (harian ringkasan 400) mengikuti batas wajar API publik — bukan katalog ribuan instrumen.</li>
+      </ul>
+      <div class="callout"><strong>Prinsip yang tidak berubah sejak v2.0:</strong> HARGA ASLI, UANG SIMULASI — tanpa API key, tanpa order sungguhan, tanpa jaminan keuntungan.</div>
     </div>
   </section>
 
   <footer>
-    <p><strong>TradingBot v2.2 — Edisi LIVE, tampilan ala bursa Indonesia (5 Desember 2026).</strong> Satu file HTML mandiri, tanpa server, tanpa login; data paper tersimpan lokal di browser (localStorage). Harga pasar: Binance Vision Spot (utama) / OKX (fallback), real-time via WebSocket + REST; funding &amp; OI: Hyperliquid; sentimen: Alternative.me Fear &amp; Greed. Seluruh trading adalah PAPER untuk edukasi: bukan saran keuangan, tidak ada jaminan keuntungan, dan tidak pernah mengeksekusi order sungguhan. Trading aset berisiko tinggi dapat menghilangkan seluruh modal.</p>
+    <p><strong>QBit v3.0 — Edisi LIVE, tampilan ala bursa Indonesia + grafik candlestick (5 Desember 2026).</strong> Satu file HTML mandiri, tanpa server, tanpa login; data paper tersimpan lokal di browser (localStorage). Harga pasar: Binance Vision Spot (utama) / OKX (fallback), real-time via WebSocket + REST; funding &amp; OI: Hyperliquid; sentimen: Alternative.me Fear &amp; Greed. Seluruh trading adalah PAPER untuk edukasi: bukan saran keuangan, tidak ada jaminan keuntungan, dan tidak pernah mengeksekusi order sungguhan. Trading aset berisiko tinggi dapat menghilangkan seluruh modal.</p>
   </footer>
 </div>
 
@@ -1008,7 +1165,7 @@ tr.selrow{background:var(--blue-bg)!important}
 <script>
 "use strict";
 /* ================= KONSTANTA & DEFINISI ================= */
-var APP_VERSION = "v2.2 · 5 Des 2026";
+var APP_VERSION = "v3.0 · 5 Des 2026";
 var LS_KEY = "tradingbot-live-v2";
 var OLD_LS_KEY = "tradingbot-hosting-v1";
 var START_BALANCE = 100000;
@@ -1800,7 +1957,32 @@ function renderAssets(){
   var b=$("assetBody"); if(!b) return;
   var q=($("assetSearch").value||"").toUpperCase();
   var defs = ASSET_DEFS.filter(function(a){ return !q || a.sym.indexOf(q)>=0 || a.name.toUpperCase().indexOf(q)>=0; });
-  if(typeof FAVS!=="undefined" && FAVS.length){
+  if(typeof SCR !== "undefined" && SCR.filter && SCR.filter !== "all"){
+    defs = defs.filter(function(a){
+      var t = LIVE.tickers[a.sym]; if(!t) return false;
+      var ind2 = indicators(a.sym), rsi2 = ind2 ? ind2.rsi : null;
+      if(SCR.filter === "up") return t.chgPct > 0;
+      if(SCR.filter === "down") return t.chgPct < 0;
+      if(SCR.filter === "oversold") return rsi2 !== null && rsi2 < 30;
+      if(SCR.filter === "overbought") return rsi2 !== null && rsi2 > 70;
+      return true;
+    });
+  }
+  if(typeof SCR !== "undefined" && SCR.sort && SCR.sort !== "default"){
+    defs = defs.slice().sort(function(x, y){
+      var tx = LIVE.tickers[x.sym], ty = LIVE.tickers[y.sym];
+      if(!tx) return 1; if(!ty) return -1;
+      if(SCR.sort === "chgDesc") return ty.chgPct - tx.chgPct;
+      if(SCR.sort === "chgAsc") return tx.chgPct - ty.chgPct;
+      if(SCR.sort === "volDesc") return ty.qvol - tx.qvol;
+      if(SCR.sort === "priceDesc") return ty.price - tx.price;
+      var ix = indicators(x.sym), iy = indicators(y.sym);
+      var rx = ix && ix.rsi !== null ? ix.rsi : -1, ry = iy && iy.rsi !== null ? iy.rsi : -1;
+      if(SCR.sort === "rsiDesc") return ry - rx;
+      if(SCR.sort === "rsiAsc") return rx - ry;
+      return 0;
+    });
+  } else if(typeof FAVS!=="undefined" && FAVS.length){
     defs = defs.slice().sort(function(x,y){ var fx=FAVS.indexOf(x.sym)>=0?0:1, fy=FAVS.indexOf(y.sym)>=0?0:1; return fx-fy; });
   }
   if(!Object.keys(LIVE.tickers).length){
@@ -2175,17 +2357,17 @@ function toCSV(rows){
 function exportTradesCSV(){
   var rows=[["id","waktu_tutup","siklus","aset","arah","strategi","entry_live","exit_live","qty","pnl","confidence","alasan_keluar"]];
   S.trades.forEach(function(t){ rows.push([t.id,t.closeT,t.tick,t.sym,t.side,t.strat,t.entry.toFixed(6),t.exit.toFixed(6),t.qty.toFixed(6),t.pnl.toFixed(2),t.conf,t.reason]); });
-  download("tradingbot-trades.csv", toCSV(rows), "text/csv;charset=utf-8");
+  download("qbit-trades.csv", toCSV(rows), "text/csv;charset=utf-8");
 }
 function exportSignalsCSV(){
   var rows=[["id","siklus","waktu","aset","arah","strategi","harga_live","confidence","status","keterangan"]];
   S.signals.forEach(function(s){ rows.push([s.id,s.tick,s.t,s.sym,s.side,s.strat,s.price||"",s.conf,s.status,s.note]); });
-  download("tradingbot-signals.csv", toCSV(rows), "text/csv;charset=utf-8");
+  download("qbit-signals.csv", toCSV(rows), "text/csv;charset=utf-8");
 }
 function exportAuditCSV(){
   var rows=[["waktu","siklus","aksi","detail"]];
   S.audit.forEach(function(a){ rows.push([a.t,a.tick,a.action,a.detail]); });
-  download("tradingbot-audit.csv", toCSV(rows), "text/csv;charset=utf-8");
+  download("qbit-audit.csv", toCSV(rows), "text/csv;charset=utf-8");
 }
 
 /* ================= TAB NAV ================= */
@@ -2265,7 +2447,7 @@ $("btnBacktest").addEventListener("click", function(){ doBacktest(false); });
 $("btnWalk").addEventListener("click", function(){ doBacktest(true); });
 $("btnExportJson").addEventListener("click", function(){
   audit("EKSPOR","JSON semua data paper diunduh.");
-  download("tradingbot-data.json", JSON.stringify(S,null,2), "application/json");
+  download("qbit-data.json", JSON.stringify(S,null,2), "application/json");
   renderAudit(); save();
 });
 $("btnExportCsvAll").addEventListener("click", function(){ exportTradesCSV(); exportSignalsCSV(); exportAuditCSV(); audit("EKSPOR","CSV trade, sinyal, dan audit diunduh."); renderAudit(); save(); });
@@ -2285,16 +2467,16 @@ $("fileImport").addEventListener("change", function(ev){
       syncControls(); setStatus(S.status==="paused"?"paused":"stopped");
       renderAll(); renderStrategies(); save();
       toast("Impor berhasil — data paper dipulihkan.");
-    }catch(e){ toast("Impor gagal: file bukan ekspor TradingBot yang valid."); }
+    }catch(e){ toast("Impor gagal: file bukan ekspor QBit yang valid."); }
     ev.target.value="";
   };
   rd.readAsText(f);
 });
 $("btnDownloadHtml").addEventListener("click", function(){
   var html="<!doctype html>\n"+document.documentElement.outerHTML;
-  download("tradingbot.html", html, "text/html;charset=utf-8");
+  download("qbit.html", html, "text/html;charset=utf-8");
   audit("EKSPOR","File HTML mandiri diunduh untuk hosting permanen."); renderAudit(); save();
-  toast("File tradingbot.html terunduh — lihat Panduan bagian 16 untuk hosting GitHub Pages.");
+  toast("File qbit.html terunduh — lihat Panduan bagian 16 untuk hosting GitHub Pages.");
 });
 $("btnReset").addEventListener("click", function(){
   $("resetConfirm").innerHTML='<div class="notice"><strong>Hapus SEMUA data paper di browser ini?</strong> Saldo kembali ke $100.000 dan seluruh riwayat hilang. Harga pasar tidak terpengaruh (selalu live). Tindakan ini tidak bisa dibatalkan.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger small" id="btnResetYes">Ya, Reset Semua</button><button class="btn small" id="btnResetNo">Batal</button></div></div>';
@@ -2328,7 +2510,7 @@ sigSeq=S.signals.reduce(function(m,s){return Math.max(m,s.id);},0);
 syncControls();
 setStatus(S.status);
 if(S.migratedV1){ audit("MIGRASI v2.0","Pengaturan & saldo dari v1 (harga simulasi) dipindahkan; harga kini LIVE dari exchange. Posisi/sinyal lama berbasis harga acak tidak diteruskan."); S.migratedV1 = false; }
-if(!had && !S.audit.length){ audit("INISIALISASI","TradingBot " + APP_VERSION + " dimuat. Modal paper awal $100.000. Menghubungkan ke Binance Vision…"); }
+if(!had && !S.audit.length){ audit("INISIALISASI","QBit " + APP_VERSION + " dimuat. Modal paper awal $100.000. Menghubungkan ke Binance Vision…"); }
 else { audit("MUAT ULANG","Status paper terakhir dipulihkan dari penyimpanan browser; harga ditarik segar dari exchange."); }
 renderAll(); renderStrategies(); renderTests(); save();
 
@@ -2359,14 +2541,106 @@ setInterval(function(){ renderLiveBar(); }, 1000);
 var COIN_COLORS = {BTC:"#f7931a", ETH:"#627eea", SOL:"#7b61ff", BNB:"#d99e06", XRP:"#3d454d", ADA:"#2f5fd0", DOGE:"#b89b2e", LINK:"#2a5ada"};
 var SEL_ASSET = "BTC";
 var FAVS = [];
-function saveUI(){ try{ localStorage.setItem("tradingbot-ui-v21", JSON.stringify({sel: SEL_ASSET, favs: FAVS})); }catch(e){} }
+/* ===== Ruang kerja Chart v3.0: tipe, timeframe, indikator, gambar, alert, replay, panel ===== */
+var CHART_TFS = [
+  {id:"1m", label:"1m", okx:"1m"},
+  {id:"5m", label:"5m", okx:"5m"},
+  {id:"15m", label:"15m", okx:"15m"},
+  {id:"1h", label:"1J", okx:"1H"},
+  {id:"4h", label:"4J", okx:"4H"},
+  {id:"1d", label:"1 Hari", okx:"1D"},
+  {id:"1w", label:"1 Minggu", okx:"1W"}
+];
+var CHART_TYPES = [
+  {id:"candle", label:"Candlestick"},
+  {id:"hollow", label:"Hollow"},
+  {id:"line", label:"Garis"},
+  {id:"step", label:"Step Line"},
+  {id:"area", label:"Area"},
+  {id:"baseline", label:"Baseline"},
+  {id:"bars", label:"Bar OHLC"},
+  {id:"column", label:"Column"},
+  {id:"heikin", label:"Heikin Ashi"}
+];
+function defaultIndicators(){
+  return {
+    sma: {on: true, period: 20},
+    ema: {on: false, period: 50},
+    bb: {on: false, period: 20, mult: 2},
+    vwap: {on: false},
+    rsi: {on: false, period: 14},
+    stoch: {on: false, period: 14, smooth: 3},
+    macd: {on: false, fast: 12, slow: 26, signal: 9},
+    atr: {on: false, period: 14},
+    obv: {on: false}
+  };
+}
+var CHART = {
+  mode: "candle",            /* candle | line | area | bars | heikin — bawaan: candlestick */
+  tf: "1h",
+  sym: null, candles: [],   /* [{t,o,h,l,c,v}] OHLC ASLI untuk grafik detail */
+  src: "", loading: false, error: "", fetchedAt: 0, hover: -1, reqId: 0,
+  ind: defaultIndicators(),
+  compare: "",               /* simbol aset pembanding (overlay ternormalisasi) */
+  cmpCandles: [], cmpSrc: "",
+  tool: "cursor",            /* cursor | trend | hline | fib | rect | erase */
+  drawTmp: null,
+  layout: 1,                 /* 1 | 2 | 4 panel grafik */
+  panels: [],                /* [{sym, candles, src, err}] panel tambahan multi-chart */
+  replay: {on: false, idx: 0, playing: false, speed: 1, timer: null},
+  hideDraw: false, lockDraw: false, showInd: false, drawText: ""
+};
+var RECENTS = [];            /* simbol terakhir dilihat (untuk pencarian simbol) */
+var LAYOUTS = {};            /* layout grafik bernama: nama -> {mode, tf, ind, compare, layout} */
+var SCR = {sort: "default", filter: "all"};   /* screener Market */
+var OVERVIEW = {sym: null, daily: [], at: 0, loading: false, err: ""};
+var ALERTS = [];             /* [{id, sym, cond:"above"|"below", price, hit:false, hitAt:""}] */
+var DRAWINGS = {};           /* kunci "SYM|tf" -> [gambar] — koordinat data (indeks candle + harga) */
+try{ var dw = localStorage.getItem("tradingbot-drawings-v3"); if(dw) DRAWINGS = JSON.parse(dw) || {}; }catch(e){}
+function saveDrawings(){ try{ localStorage.setItem("tradingbot-drawings-v3", JSON.stringify(DRAWINGS)); }catch(e){} }
+function drawKey(){ return SEL_ASSET + "|" + CHART.tf; }
+function saveUI(){
+  try{ localStorage.setItem("tradingbot-ui-v21", JSON.stringify({sel: SEL_ASSET, favs: FAVS, cmode: CHART.mode, ctf: CHART.tf, ind: CHART.ind, compare: CHART.compare, layout: CHART.layout, panelSyms: CHART.panels.map(function(p){ return p.sym; }), alerts: ALERTS, recents: RECENTS, layouts: LAYOUTS, scr: SCR, hideDraw: CHART.hideDraw, lockDraw: CHART.lockDraw})); }catch(e){}
+}
 try{
   var rawUI = localStorage.getItem("tradingbot-ui-v21");
   if(rawUI){
-    if(rawUI.charAt(0) === "{"){ var uiObj = JSON.parse(rawUI); if(uiObj.sel && assetDef(uiObj.sel)) SEL_ASSET = uiObj.sel; if(Array.isArray(uiObj.favs)) FAVS = uiObj.favs.filter(function(s){ return !!assetDef(s); }); }
+    if(rawUI.charAt(0) === "{"){
+      var uiObj = JSON.parse(rawUI);
+      if(uiObj.sel && assetDef(uiObj.sel)) SEL_ASSET = uiObj.sel;
+      if(Array.isArray(uiObj.favs)) FAVS = uiObj.favs.filter(function(s){ return !!assetDef(s); });
+      if(CHART_TYPES.some(function(x){ return x.id === uiObj.cmode; })) CHART.mode = uiObj.cmode;
+      if(CHART_TFS.some(function(x){ return x.id === uiObj.ctf; })) CHART.tf = uiObj.ctf;
+      if(uiObj.ind){ var di = defaultIndicators(); for(var kk in di){ if(uiObj.ind[kk]){ for(var pp in di[kk]){ if(typeof uiObj.ind[kk][pp] === typeof di[kk][pp]) di[kk][pp] = uiObj.ind[kk][pp]; } } } CHART.ind = di; }
+      if(uiObj.compare && assetDef(uiObj.compare)) CHART.compare = uiObj.compare;
+      if(uiObj.layout === 2 || uiObj.layout === 4) CHART.layout = uiObj.layout;
+      if(Array.isArray(uiObj.panelSyms)) CHART.panels = uiObj.panelSyms.filter(function(s){ return !!assetDef(s); }).map(function(s){ return {sym: s, candles: [], src: "", err: ""}; });
+      if(Array.isArray(uiObj.alerts)) ALERTS = uiObj.alerts.filter(function(a){ return a && assetDef(a.sym) && isFinite(a.price); });
+      if(Array.isArray(uiObj.recents)) RECENTS = uiObj.recents.filter(function(s){ return !!assetDef(s); }).slice(0, 5);
+      if(uiObj.layouts && typeof uiObj.layouts === "object") LAYOUTS = uiObj.layouts;
+      if(uiObj.scr){ if(typeof uiObj.scr.sort === "string") SCR.sort = uiObj.scr.sort; if(typeof uiObj.scr.filter === "string") SCR.filter = uiObj.scr.filter; }
+      if(uiObj.hideDraw) CHART.hideDraw = true;
+      if(uiObj.lockDraw) CHART.lockDraw = true;
+    }
     else if(assetDef(rawUI)) SEL_ASSET = rawUI;
   }
 }catch(e){}
+if(!CHART.panels.length) CHART.panels = [{sym: "ETH", candles: [], src: "", err: ""}, {sym: "SOL", candles: [], src: "", err: ""}, {sym: "BNB", candles: [], src: "", err: ""}];
+/* Pulihkan tampilan dari hash URL (#sym=ETH&tf=15m&type=line) bila ada — tanpa UI berbagi apa pun. */
+(function(){
+  try{
+    var h = (location.hash || "").replace(/^#/, "");
+    if(!h) return;
+    var prm = {};
+    h.split("&").forEach(function(kv){ var p = kv.split("="); if(p.length === 2) prm[decodeURIComponent(p[0])] = decodeURIComponent(p[1]); });
+    if(prm.sym && assetDef(prm.sym.toUpperCase())) SEL_ASSET = prm.sym.toUpperCase();
+    if(prm.tf && CHART_TFS.some(function(x){ return x.id === prm.tf; })) CHART.tf = prm.tf;
+    if(prm.type && CHART_TYPES.some(function(x){ return x.id === prm.type; })) CHART.mode = prm.type;
+  }catch(e){}
+})();
+function syncHash(){
+  try{ history.replaceState(null, "", "#sym=" + SEL_ASSET + "&tf=" + CHART.tf + "&type=" + CHART.mode); }catch(e){}
+}
 
 function coinHTML(sym, lg){
   var d = assetDef(sym);
@@ -2429,17 +2703,868 @@ function renderStrip(){
   }
 }
 
+/* ===== Heatmap pasar: petak sebesar quote volume 24j, warna = perubahan 24j ===== */
+var lastHeatHTML = "";
+function renderHeatmap(){
+  var box = $("heatMap"); if(!box) return;
+  if(!Object.keys(LIVE.tickers).length) return;
+  var html = ASSET_DEFS.map(function(a){
+    var t = LIVE.tickers[a.sym]; if(!t) return "";
+    var grow = Math.max(1, Math.round(Math.sqrt(Math.max(1, t.qvol)) / 900));
+    var inten = Math.min(0.62, Math.abs(t.chgPct) / 14);
+    var bg = t.chgPct >= 0 ? "rgba(11,122,71," + (0.45 + inten).toFixed(2) + ")" : "rgba(198,47,53," + (0.45 + inten).toFixed(2) + ")";
+    return '<button class="hmtile" data-heat="' + a.sym + '" style="flex:' + grow + ' 1 108px;background:' + bg + '" aria-label="Buka detail ' + a.sym + '"><b>' + a.sym + '/USDT</b><span>' + fmtPct(t.chgPct) + " · $" + fmtPrice(t.price) + '</span><span>Vol $' + fmtCompact(t.qvol) + "</span></button>";
+  }).join("");
+  if(html && html !== lastHeatHTML){
+    lastHeatHTML = html;
+    box.innerHTML = html;
+    box.querySelectorAll("[data-heat]").forEach(function(b){
+      b.addEventListener("click", function(){ selectAsset(b.getAttribute("data-heat")); switchTab("assets"); });
+    });
+  }
+}
 /* ===== Detail aset terpilih (tab Market) ===== */
 function selectAsset(sym){
   if(!assetDef(sym)) return;
   SEL_ASSET = sym;
-  saveUI();
+  var ri = RECENTS.indexOf(sym); if(ri >= 0) RECENTS.splice(ri, 1);
+  RECENTS.unshift(sym); RECENTS = RECENTS.slice(0, 5);
+  saveUI(); syncHash();
   bsDirtyBuy = true; bsDirtySell = true; /* harga panel beli/jual mengikuti aset baru */
+  CHART.hover = -1;
+  stopReplay();
+  if(CHART.sym !== sym) fetchChartKlines();
+  fetchOverview(sym);
   renderAssetDetail(); renderBuySell();
+}
+
+/* ===== Grafik candlestick v3.0 — OHLC asli, terpisah dari klines 1j indikator =====
+   LIVE.klines (1 jam, closes saja) tetap dipakai indikator, sparkline, dan strategi
+   seperti v2.2. Grafik detail memakai deret OHLC sendiri per timeframe pilihan,
+   selalu ditarik segar dari Binance Vision (utama) / OKX (fallback). */
+function chartTfDef(){ return CHART_TFS.filter(function(x){ return x.id === CHART.tf; })[0] || CHART_TFS[3]; }
+function tfDefById(id){ return CHART_TFS.filter(function(x){ return x.id === id; })[0] || CHART_TFS[3]; }
+/* Ambil deret OHLC asli untuk simbol+timeframe apa pun (Binance Vision utama, OKX fallback). */
+function fetchKlinesFor(sym, tf, limit){
+  var def = assetDef(sym), tfd = tfDefById(tf);
+  return fetchJSON(BINANCE_REST + "/api/v3/klines?symbol=" + def.pair + "&interval=" + tf + "&limit=" + limit, null, 12000).then(function(rows){
+    return { src: "Binance Vision", candles: rows.map(function(r){ return { t: r[0], o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]), v: parseFloat(r[5]) }; }) };
+  }).catch(function(){
+    return fetchJSON(OKX_REST + "/api/v5/market/candles?instId=" + def.okx + "&bar=" + tfd.okx + "&limit=" + Math.min(limit, 300), null, 12000).then(function(res){
+      if(!res || res.code !== "0" || !res.data) throw new Error("OKX tidak mengembalikan candle.");
+      var rows = res.data.slice().reverse();
+      return { src: "OKX (fallback)", candles: rows.map(function(r){ return { t: parseInt(r[0], 10), o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]), v: parseFloat(r[5]) }; }) };
+    });
+  }).then(function(res){
+    res.candles = res.candles.filter(function(c){ return isFinite(c.o) && isFinite(c.h) && isFinite(c.l) && isFinite(c.c) && isFinite(c.t); });
+    if(!res.candles.length) throw new Error("Exchange mengembalikan 0 candle.");
+    return res;
+  });
+}
+function fetchChartKlines(){
+  var sym = SEL_ASSET; if(!assetDef(sym)) return;
+  var req = ++CHART.reqId;
+  CHART.loading = true; CHART.error = ""; CHART.sym = sym; CHART.lastTry = Date.now();
+  renderAssetDetail();
+  fetchKlinesFor(sym, CHART.tf, 200).then(function(res){
+    if(req !== CHART.reqId) return;
+    CHART.candles = res.candles;
+    CHART.src = res.src; CHART.fetchedAt = Date.now(); CHART.loading = false; CHART.error = "";
+    if(CHART.hover >= CHART.candles.length) CHART.hover = -1;
+    if(CHART.replay.on && CHART.replay.idx > CHART.candles.length) CHART.replay.idx = CHART.candles.length;
+    renderAssetDetail();
+  }).catch(function(e){
+    if(req !== CHART.reqId) return;
+    CHART.loading = false;
+    CHART.error = (e && e.message) ? e.message : "koneksi gagal";
+    renderAssetDetail();
+  });
+  fetchCompareKlines();
+  fetchPanelKlines();
+}
+function fetchCompareKlines(){
+  if(!CHART.compare || CHART.compare === SEL_ASSET){ CHART.cmpCandles = []; return; }
+  var sym = CHART.compare, tf = CHART.tf;
+  fetchKlinesFor(sym, tf, 200).then(function(res){
+    if(CHART.compare !== sym || CHART.tf !== tf) return;
+    CHART.cmpCandles = res.candles; CHART.cmpSrc = res.src;
+    renderAssetDetail();
+  }).catch(function(){ CHART.cmpCandles = []; });
+}
+function fetchPanelKlines(){
+  if(CHART.layout < 2) return;
+  var tf = CHART.tf, need = CHART.layout - 1;
+  for(var i = 0; i < need && i < CHART.panels.length; i++){
+    (function(p){
+      if(p._tf === tf && p.candles.length && Date.now() - (p._at || 0) < 25000) return;
+      p._tf = tf;
+      fetchKlinesFor(p.sym, tf, 120).then(function(res){
+        p.candles = res.candles; p.src = res.src; p.err = ""; p._at = Date.now();
+        renderAssetDetail();
+      }).catch(function(e){ p.err = (e && e.message) || "gagal"; renderAssetDetail(); });
+    })(CHART.panels[i]);
+  }
+}
+function fmtAxisTime(ts){
+  if(CHART.tf === "1d" || CHART.tf === "1w") return new Date(ts).toLocaleDateString("id-ID", {day: "numeric", month: "short", timeZone: "Asia/Jakarta"});
+  return new Date(ts).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta"});
+}
+function fmtCandleTime(ts){
+  return new Date(ts).toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta"})
+    + " · " + new Date(ts).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta"}) + " WIB";
+}
+function chartVisibleCount(){
+  var w = window.innerWidth || 1024;
+  if(w <= 560) return 36;
+  if(w <= 900) return 52;
+  return 72;
+}
+function chartReadoutHTML(){
+  var cds = displayCandles();
+  if(!cds.length) return "<b>Candle</b><span>—</span>";
+  var i = (CHART.hover >= 0 && CHART.hover < cds.length) ? CHART.hover : cds.length - 1;
+  var c = cds[i], chg = c.o ? (c.c / c.o - 1) * 100 : 0;
+  return "<b>" + (i === cds.length - 1 ? "Candle terakhir" : "Candle") + "</b>"
+    + "<span>" + fmtCandleTime(c.t) + "</span>"
+    + "<span>O $" + fmtPrice(c.o) + "</span><span>H $" + fmtPrice(c.h) + "</span><span>L $" + fmtPrice(c.l) + "</span><span>C $" + fmtPrice(c.c) + "</span>"
+    + '<span class="' + (chg >= 0 ? "up" : "dn") + '">' + fmtPct(chg) + "</span>"
+    + "<span>Vol " + fmtCompact(c.v) + "</span>";
+}
+/* ===== Deret tampilan & indikator grafik ===== */
+function displayCandles(){
+  if(CHART.replay.on) return CHART.candles.slice(0, Math.max(2, CHART.replay.idx));
+  return CHART.candles;
+}
+function heikinSeries(cds){
+  var out = [], po = 0, pc = 0;
+  for(var i = 0; i < cds.length; i++){
+    var c = cds[i], hc = (c.o + c.h + c.l + c.c) / 4;
+    var ho = i === 0 ? (c.o + c.c) / 2 : (po + pc) / 2;
+    out.push({t: c.t, o: ho, h: Math.max(c.h, ho, hc), l: Math.min(c.l, ho, hc), c: hc, v: c.v});
+    po = ho; pc = hc;
+  }
+  return out;
+}
+function smaSeries(vals, period){
+  var out = [], sum = 0;
+  for(var i = 0; i < vals.length; i++){
+    sum += vals[i]; if(i >= period) sum -= vals[i - period];
+    out.push(i >= period - 1 ? sum / period : null);
+  }
+  return out;
+}
+function emaSeries(vals, period){
+  var out = [], k = 2 / (period + 1), prev = null;
+  for(var i = 0; i < vals.length; i++){
+    prev = prev === null ? vals[i] : vals[i] * k + prev * (1 - k);
+    out.push(i >= period - 1 ? prev : null);
+  }
+  return out;
+}
+function rsiSeriesCalc(closes, period){
+  var out = [], gains = 0, losses = 0;
+  for(var i = 0; i < closes.length; i++){
+    if(i === 0){ out.push(null); continue; }
+    var d = closes[i] - closes[i - 1], g = Math.max(d, 0), l = Math.max(-d, 0);
+    if(i <= period){ gains += g; losses += l; out.push(i === period ? (losses === 0 ? 100 : 100 - 100 / (1 + (gains / period) / (losses / period))) : null); }
+    else { gains = (gains * (period - 1) + g) / period; losses = (losses * (period - 1) + l) / period; out.push(losses === 0 ? 100 : 100 - 100 / (1 + gains / losses)); }
+  }
+  return out;
+}
+function stochSeriesCalc(cds, period, smooth){
+  var K = [], D = [];
+  for(var i = 0; i < cds.length; i++){
+    if(i < period - 1){ K.push(null); continue; }
+    var hh = -Infinity, ll = Infinity;
+    for(var j = i - period + 1; j <= i; j++){ if(cds[j].h > hh) hh = cds[j].h; if(cds[j].l < ll) ll = cds[j].l; }
+    K.push(hh === ll ? 50 : (cds[i].c - ll) / (hh - ll) * 100);
+  }
+  for(var i2 = 0; i2 < cds.length; i2++){
+    if(i2 < period - 1 + smooth - 1){ D.push(null); continue; }
+    var sum = 0, ok = true;
+    for(var j2 = i2 - smooth + 1; j2 <= i2; j2++){ if(K[j2] === null){ ok = false; break; } sum += K[j2]; }
+    D.push(ok ? sum / smooth : null);
+  }
+  return {k: K, d: D};
+}
+function atrSeriesCalc(cds, period){
+  var out = [], prev = null;
+  for(var i = 0; i < cds.length; i++){
+    var tr = i === 0 ? cds[i].h - cds[i].l : Math.max(cds[i].h - cds[i].l, Math.abs(cds[i].h - cds[i - 1].c), Math.abs(cds[i].l - cds[i - 1].c));
+    prev = prev === null ? tr : (prev * (period - 1) + tr) / period;
+    out.push(i >= period - 1 ? prev : null);
+  }
+  return out;
+}
+function obvSeriesCalc(cds){
+  var out = [], acc = 0;
+  for(var i = 0; i < cds.length; i++){
+    if(i > 0){ if(cds[i].c > cds[i - 1].c) acc += cds[i].v; else if(cds[i].c < cds[i - 1].c) acc -= cds[i].v; }
+    out.push(acc);
+  }
+  return out;
+}
+function macdSeriesCalc(closes, fast, slow, signal){
+  function emaArr(vals, period){
+    var out = [], k = 2 / (period + 1), prev = null;
+    for(var i = 0; i < vals.length; i++){ prev = prev === null ? vals[i] : vals[i] * k + prev * (1 - k); out.push(prev); }
+    return out;
+  }
+  var ef = emaArr(closes, fast), es = emaArr(closes, slow);
+  var macd = closes.map(function(_, i){ return ef[i] - es[i]; });
+  var sig = emaArr(macd, signal);
+  var hist = macd.map(function(v, i){ return v - sig[i]; });
+  return {macd: macd, signal: sig, hist: hist};
+}
+function candleChartSVG(t){
+  var rawAll = displayCandles();
+  var bodyAll = CHART.mode === "heikin" ? heikinSeries(rawAll) : rawAll;
+  var n = Math.min(bodyAll.length, chartVisibleCount());
+  var cds = bodyAll.slice(bodyAll.length - n), off = bodyAll.length - n;
+  var rawVis = rawAll.slice(rawAll.length - n);
+  var closesAll = rawAll.map(function(c){ return c.c; });
+  var ind = CHART.ind;
+  /* Deret indikator dihitung dari seluruh deret yang dimuat, lalu dipotong ke jendela tampil */
+  var smaS = ind.sma.on ? smaSeries(closesAll, Math.max(2, ind.sma.period || 20)) : null;
+  var emaS = ind.ema.on ? emaSeries(closesAll, Math.max(2, ind.ema.period || 50)) : null;
+  var bbMid = null, bbUp = null, bbLo = null;
+  if(ind.bb.on){
+    var bp = Math.max(2, ind.bb.period || 20), bm = parseFloat(ind.bb.mult) || 2;
+    bbMid = smaSeries(closesAll, bp); bbUp = []; bbLo = [];
+    for(var bi = 0; bi < closesAll.length; bi++){
+      if(bbMid[bi] === null){ bbUp.push(null); bbLo.push(null); continue; }
+      var sd = 0; for(var bj = bi - bp + 1; bj <= bi; bj++) sd += Math.pow(closesAll[bj] - bbMid[bi], 2);
+      sd = Math.sqrt(sd / bp); bbUp.push(bbMid[bi] + bm * sd); bbLo.push(bbMid[bi] - bm * sd);
+    }
+  }
+  var vwapS = null;
+  if(ind.vwap.on){
+    vwapS = []; var cv = 0, cpv = 0;
+    for(var vi2 = 0; vi2 < rawAll.length; vi2++){ var tp = (rawAll[vi2].h + rawAll[vi2].l + rawAll[vi2].c) / 3; cv += rawAll[vi2].v; cpv += tp * rawAll[vi2].v; vwapS.push(cv ? cpv / cv : tp); }
+  }
+  var W = 720, padL = 4, padR = 70, plotW = W - padL - padR;
+  var priceTop = 10, priceH = 196;
+  var volTop = priceTop + priceH + 14, volH = 42;
+  var curY = volTop + volH + 10;
+  var subH = 54, subTops = {};
+  ["rsi", "stoch", "macd", "atr", "obv"].forEach(function(kk){ if(ind[kk] && ind[kk].on){ subTops[kk] = curY; curY += subH + 8; } });
+  var rsiTop = subTops.rsi || 0, macdTop = subTops.macd || 0;
+  var H = curY + 16;
+  var mn = Infinity, mx = -Infinity, vmax = 0, i, c;
+  for(i = 0; i < n; i++){ c = cds[i]; if(c.l < mn) mn = c.l; if(c.h > mx) mx = c.h; if(rawVis[i].v > vmax) vmax = rawVis[i].v; }
+  if(bbUp){ for(i = 0; i < n; i++){ var ai = off + i; if(bbUp[ai] !== null){ if(bbUp[ai] > mx) mx = bbUp[ai]; if(bbLo[ai] < mn) mn = bbLo[ai]; } } }
+  var pad = (mx - mn) * 0.06 || 1; mx += pad; mn -= pad; if(mn < 0 && cds[0] && cds[0].l >= 0) mn = Math.max(0, mn);
+  var rng = Math.max(1e-12, mx - mn);
+  function Y(p){ return priceTop + (mx - p) / rng * priceH; }
+  var slot = plotW / n, bw = Math.max(2, Math.min(slot * 0.62, 16));
+  function CX(i){ return padL + slot * i + slot / 2; }
+  var closesY = cds.map(function(c){ return Y(c.c); });
+  CHART._geom = { off: off, n: n, slot: slot, padL: padL, plotW: plotW, priceTop: priceTop, priceH: priceH, mn: mn, mx: mx, rng: rng, W: W, H: H, volBot: volTop + volH, closesY: closesY };
+  function linePts(series, base){
+    var pts = [];
+    for(var i2 = 0; i2 < n; i2++){ var v = series[base + i2]; if(v !== null && v !== undefined && isFinite(v)) pts.push(CX(i2).toFixed(1) + "," + Y(v).toFixed(1)); }
+    return pts.join(" ");
+  }
+  var s = '<svg class="cchart" id="candleSvg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafik ' + SEL_ASSET + "/USDT tipe " + CHART.mode + " timeframe " + chartTfDef().label + " dari candle asli " + (CHART.src || sourceLabel()) + '">'
+    + '<defs><clipPath id="plotClip"><rect x="' + padL + '" y="0" width="' + plotW + '" height="' + (volTop + volH) + '"/></clipPath></defs>';
+  /* Garis kisi + sumbu harga (kanan) — warna literal agar ekspor PNG setia */
+  for(var g = 0; g <= 4; g++){
+    var gp = mn + rng * g / 4, gy = Y(gp);
+    s += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + gy.toFixed(1) + '" stroke="#e2e8f2" stroke-width="1"/>'
+      + '<text x="' + (padL + plotW + 6) + '" y="' + (gy + 3.5).toFixed(1) + '" fill="#5b6b80" font-size="10.5">$' + fmtPrice(gp) + "</text>";
+  }
+  /* Batang volume */
+  for(i = 0; i < n; i++){
+    c = rawVis[i]; var vh = vmax ? (c.v / vmax) * volH : 0;
+    s += '<rect x="' + (CX(i) - bw / 2).toFixed(1) + '" y="' + (volTop + volH - vh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.6, vh).toFixed(1) + '" fill="' + (c.c >= c.o ? "#0e9f5d" : "#e5484d") + '" opacity="0.42"/>';
+  }
+  s += '<text x="' + padL + '" y="' + (volTop - 4) + '" fill="#5b6b80" font-size="10">Volume</text>';
+  s += '<g clip-path="url(#plotClip)">';
+  /* Badan grafik per tipe */
+  if(CHART.mode === "line" || CHART.mode === "area" || CHART.mode === "step"){
+    var pts;
+    if(CHART.mode === "step"){
+      var sp = [];
+      cds.forEach(function(c, i){ var x = CX(i), y = Y(c.c); if(i === 0) sp.push(x.toFixed(1) + "," + y.toFixed(1)); else { sp.push(x.toFixed(1) + "," + sp[sp.length - 1].split(",")[1]); sp.push(x.toFixed(1) + "," + y.toFixed(1)); } });
+      pts = sp.join(" ");
+    } else {
+      pts = cds.map(function(c, i){ return CX(i).toFixed(1) + "," + Y(c.c).toFixed(1); }).join(" ");
+    }
+    var lcol = t && t.chgPct >= 0 ? "#0e9f5d" : "#e5484d";
+    if(CHART.mode === "area") s += '<polygon fill="' + lcol + '" opacity="0.12" points="' + padL + "," + (priceTop + priceH) + " " + pts + " " + (padL + plotW) + "," + (priceTop + priceH) + '"/>';
+    s += '<polyline fill="none" stroke="' + lcol + '" stroke-width="2.2" points="' + pts + '"/>';
+  } else if(CHART.mode === "baseline"){
+    var base = cds.length ? cds[0].c : 0, by = Y(base);
+    var bpts = cds.map(function(c, i){ return CX(i).toFixed(1) + "," + Y(c.c).toFixed(1); }).join(" ");
+    var bpoly = padL + "," + by.toFixed(1) + " " + bpts + " " + (padL + plotW) + "," + by.toFixed(1);
+    s += '<clipPath id="aboveBase"><rect x="' + padL + '" y="0" width="' + plotW + '" height="' + by.toFixed(1) + '"/></clipPath>'
+      + '<clipPath id="belowBase"><rect x="' + padL + '" y="' + by.toFixed(1) + '" width="' + plotW + '" height="' + (priceTop + priceH - by).toFixed(1) + '"/></clipPath>'
+      + '<g clip-path="url(#aboveBase)"><polygon fill="#0e9f5d" opacity="0.20" points="' + bpoly + '"/></g>'
+      + '<g clip-path="url(#belowBase)"><polygon fill="#e5484d" opacity="0.20" points="' + bpoly + '"/></g>'
+      + '<line x1="' + padL + '" y1="' + by.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + by.toFixed(1) + '" stroke="#5b6b80" stroke-dasharray="4 4"/>'
+      + '<polyline fill="none" stroke="#0066e5" stroke-width="2" points="' + bpts + '"/>';
+  } else if(CHART.mode === "column"){
+    for(i = 0; i < n; i++){
+      c = cds[i]; var ccol = i === 0 ? (c.c >= c.o ? "#0e9f5d" : "#e5484d") : (c.c >= cds[i - 1].c ? "#0e9f5d" : "#e5484d");
+      s += '<rect x="' + (CX(i) - bw / 2).toFixed(1) + '" y="' + Y(c.c).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.8, (priceTop + priceH) - Y(c.c)).toFixed(1) + '" fill="' + ccol + '" opacity="0.78"/>';
+    }
+  } else if(CHART.mode === "bars"){
+    for(i = 0; i < n; i++){
+      c = cds[i]; var upb = c.c >= c.o, colb = upb ? "#0e9f5d" : "#e5484d", cxb = CX(i), tw = Math.max(1.6, bw / 2);
+      s += '<line x1="' + cxb.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" x2="' + cxb.toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + colb + '" stroke-width="1.6"/>'
+        + '<line x1="' + (cxb - tw).toFixed(1) + '" y1="' + Y(c.o).toFixed(1) + '" x2="' + cxb.toFixed(1) + '" y2="' + Y(c.o).toFixed(1) + '" stroke="' + colb + '" stroke-width="1.6"/>'
+        + '<line x1="' + cxb.toFixed(1) + '" y1="' + Y(c.c).toFixed(1) + '" x2="' + (cxb + tw).toFixed(1) + '" y2="' + Y(c.c).toFixed(1) + '" stroke="' + colb + '" stroke-width="1.6"/>';
+    }
+  } else {
+    for(i = 0; i < n; i++){
+      c = cds[i]; var up = c.c >= c.o, col = up ? "#0e9f5d" : "#e5484d", cx = CX(i);
+      var bTop = Math.min(Y(c.o), Y(c.c)), bH = Math.max(1.2, Math.abs(Y(c.c) - Y(c.o)));
+      var fill = col, strokeW = "";
+      if(CHART.mode === "hollow"){ fill = up ? "#ffffff" : col; strokeW = ' stroke="' + col + '" stroke-width="1.2"'; }
+      s += '<line x1="' + cx.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1.3"/>'
+        + '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + bTop.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bH.toFixed(1) + '" fill="' + fill + '"' + strokeW + "/>";
+    }
+  }
+  /* Overlay indikator harga */
+  if(bbMid){
+    s += '<polygon fill="#0066e5" opacity="0.06" points="' + linePts(bbUp, off).split(" ").join(" ") + " " + linePts(bbLo, off).split(" ").reverse().join(" ") + '"/>'
+      + '<polyline fill="none" stroke="#7aa7e8" stroke-width="1.2" points="' + linePts(bbUp, off) + '"/>'
+      + '<polyline fill="none" stroke="#7aa7e8" stroke-width="1.2" points="' + linePts(bbLo, off) + '"/>'
+      + '<polyline fill="none" stroke="#0066e5" stroke-width="1.2" stroke-dasharray="3 3" points="' + linePts(bbMid, off) + '"/>';
+  }
+  if(smaS) s += '<polyline fill="none" stroke="#e8a100" stroke-width="1.6" points="' + linePts(smaS, off) + '"/>';
+  if(emaS) s += '<polyline fill="none" stroke="#9333ea" stroke-width="1.6" points="' + linePts(emaS, off) + '"/>';
+  if(vwapS) s += '<polyline fill="none" stroke="#0e7490" stroke-width="1.6" stroke-dasharray="6 3" points="' + linePts(vwapS, off) + '"/>';
+  /* Overlay pembanding ternormalisasi (% dari candle pertama yang tampil, skala sendiri) */
+  if(CHART.compare && CHART.cmpCandles.length){
+    var cmpMap = {};
+    CHART.cmpCandles.forEach(function(cc){ cmpMap[cc.t] = cc.c; });
+    var pcts = [], firstCmp = null;
+    for(i = 0; i < n; i++){
+      var ccv = cmpMap[rawVis[i].t];
+      if(ccv){ if(firstCmp === null) firstCmp = ccv; pcts.push((ccv / firstCmp - 1) * 100); } else pcts.push(null);
+    }
+    var pv = pcts.filter(function(v){ return v !== null; });
+    if(pv.length > 1){
+      var pmn = Math.min.apply(null, pv), pmx = Math.max.apply(null, pv), prng = Math.max(1e-9, pmx - pmn);
+      var cpts = [];
+      for(i = 0; i < n; i++){ if(pcts[i] !== null) cpts.push(CX(i).toFixed(1) + "," + (priceTop + (pmx - pcts[i]) / prng * priceH).toFixed(1)); }
+      s += '<polyline fill="none" stroke="#7b61ff" stroke-width="1.8" stroke-dasharray="7 4" points="' + cpts.join(" ") + '"/>';
+    }
+  }
+  /* Garis alert harga untuk aset ini */
+  ALERTS.forEach(function(al){
+    if(al.sym !== SEL_ASSET || al.hit) return;
+    if(al.price < mn || al.price > mx) return;
+    s += '<line x1="' + padL + '" y1="' + Y(al.price).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + Y(al.price).toFixed(1) + '" stroke="#e8a100" stroke-width="1.3" stroke-dasharray="2 3"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (Y(al.price) - 4).toFixed(1) + '" fill="#9a6a00" font-size="10" font-weight="700">🔔 $' + fmtPrice(al.price) + "</text>";
+  });
+  /* Gambar pengguna (koordinat data: indeks candle absolut + harga) */
+  var dlist = CHART.hideDraw ? [] : (DRAWINGS[drawKey()] || []).concat(CHART.drawTmp ? [CHART.drawTmp] : []);
+  dlist.forEach(function(d){ s += drawingSVG(d, CX, Y, off, n, padL, plotW); });
+  s += "</g>";
+  /* Garis harga terakhir / harga replay + label di sumbu */
+  var lastP = CHART.replay.on ? (rawVis.length ? rawVis[rawVis.length - 1].c : 0) : (t ? t.price : 0);
+  var lastUp = CHART.replay.on ? true : (t && t.chgPct >= 0);
+  if(lastP && lastP >= mn && lastP <= mx){
+    var ly = Y(lastP), lcol2 = lastUp ? "#0e9f5d" : "#e5484d";
+    s += '<line x1="' + padL + '" y1="' + ly.toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + ly.toFixed(1) + '" stroke="' + lcol2 + '" stroke-width="1.2" stroke-dasharray="5 4"/>'
+      + '<rect x="' + (padL + plotW + 2) + '" y="' + (ly - 8).toFixed(1) + '" width="' + (padR - 4) + '" height="16" rx="4" fill="' + lcol2 + '"/>'
+      + '<text x="' + (padL + plotW + padR / 2) + '" y="' + (ly + 3.5).toFixed(1) + '" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">$' + fmtPrice(lastP) + "</text>";
+  }
+  /* Subpanel RSI */
+  if(ind.rsi.on && rsiTop){
+    var rsiS = rsiSeriesCalc(closesAll, Math.max(2, ind.rsi.period || 14));
+    function RY(v){ return rsiTop + (100 - v) / 100 * subH; }
+    s += '<rect x="' + padL + '" y="' + rsiTop + '" width="' + plotW + '" height="' + subH + '" fill="#f6f8fb" stroke="#e2e8f2"/>'
+      + '<line x1="' + padL + '" y1="' + RY(70).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + RY(70).toFixed(1) + '" stroke="#f3b8ba" stroke-dasharray="3 3"/>'
+      + '<line x1="' + padL + '" y1="' + RY(30).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + RY(30).toFixed(1) + '" stroke="#a9dfc2" stroke-dasharray="3 3"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (rsiTop + 12) + '" fill="#5b6b80" font-size="10">RSI(' + (ind.rsi.period || 14) + ")</text>"
+      + '<polyline fill="none" stroke="#9333ea" stroke-width="1.6" points="' + (function(){ var pp = []; for(var i3 = 0; i3 < n; i3++){ var v3 = rsiS[off + i3]; if(v3 !== null && v3 !== undefined) pp.push(CX(i3).toFixed(1) + "," + RY(Math.max(0, Math.min(100, v3))).toFixed(1)); } return pp.join(" "); })() + '"/>';
+  }
+  /* Subpanel MACD */
+  if(ind.macd.on && macdTop){
+    var ms = macdSeriesCalc(closesAll, Math.max(2, ind.macd.fast || 12), Math.max(3, ind.macd.slow || 26), Math.max(2, ind.macd.signal || 9));
+    var mmn = Infinity, mmx = -Infinity;
+    for(i = 0; i < n; i++){ var ai2 = off + i; [ms.macd[ai2], ms.signal[ai2], ms.hist[ai2]].forEach(function(v){ if(isFinite(v)){ if(v < mmn) mmn = v; if(v > mmx) mmx = v; } }); }
+    var mrng = Math.max(1e-12, mmx - mmn);
+    function MY(v){ return macdTop + (mmx - v) / mrng * subH; }
+    s += '<rect x="' + padL + '" y="' + macdTop + '" width="' + plotW + '" height="' + subH + '" fill="#f6f8fb" stroke="#e2e8f2"/>'
+      + '<line x1="' + padL + '" y1="' + MY(0).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + MY(0).toFixed(1) + '" stroke="#c7d2e0"/>';
+    for(i = 0; i < n; i++){
+      var hv2 = ms.hist[off + i]; if(!isFinite(hv2)) continue;
+      s += '<rect x="' + (CX(i) - bw / 2).toFixed(1) + '" y="' + Math.min(MY(hv2), MY(0)).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.6, Math.abs(MY(hv2) - MY(0))).toFixed(1) + '" fill="' + (hv2 >= 0 ? "#0e9f5d" : "#e5484d") + '" opacity="0.5"/>';
+    }
+    function mPts(arr){ var pp = []; for(var i4 = 0; i4 < n; i4++){ var v4 = arr[off + i4]; if(isFinite(v4)) pp.push(CX(i4).toFixed(1) + "," + MY(v4).toFixed(1)); } return pp.join(" "); }
+    s += '<polyline fill="none" stroke="#0066e5" stroke-width="1.5" points="' + mPts(ms.macd) + '"/>'
+      + '<polyline fill="none" stroke="#e8a100" stroke-width="1.3" points="' + mPts(ms.signal) + '"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (macdTop + 12) + '" fill="#5b6b80" font-size="10">MACD(' + (ind.macd.fast || 12) + "," + (ind.macd.slow || 26) + "," + (ind.macd.signal || 9) + ")</text>";
+  }
+  /* Subpanel Stochastic */
+  if(ind.stoch.on && subTops.stoch){
+    var stTop = subTops.stoch;
+    var stS = stochSeriesCalc(rawAll, Math.max(2, ind.stoch.period || 14), Math.max(1, ind.stoch.smooth || 3));
+    function SY(v){ return stTop + (100 - v) / 100 * subH; }
+    function sPts(arr){ var pp = []; for(var i5 = 0; i5 < n; i5++){ var v5 = arr[off + i5]; if(v5 !== null && v5 !== undefined && isFinite(v5)) pp.push(CX(i5).toFixed(1) + "," + SY(Math.max(0, Math.min(100, v5))).toFixed(1)); } return pp.join(" "); }
+    s += '<rect x="' + padL + '" y="' + stTop + '" width="' + plotW + '" height="' + subH + '" fill="#f6f8fb" stroke="#e2e8f2"/>'
+      + '<line x1="' + padL + '" y1="' + SY(80).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + SY(80).toFixed(1) + '" stroke="#f3b8ba" stroke-dasharray="3 3"/>'
+      + '<line x1="' + padL + '" y1="' + SY(20).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + SY(20).toFixed(1) + '" stroke="#a9dfc2" stroke-dasharray="3 3"/>'
+      + '<polyline fill="none" stroke="#0066e5" stroke-width="1.5" points="' + sPts(stS.k) + '"/>'
+      + '<polyline fill="none" stroke="#e8a100" stroke-width="1.3" points="' + sPts(stS.d) + '"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (stTop + 12) + '" fill="#5b6b80" font-size="10">Stochastic(' + (ind.stoch.period || 14) + "," + (ind.stoch.smooth || 3) + ")</text>";
+  }
+  /* Subpanel ATR */
+  if(ind.atr.on && subTops.atr){
+    var aTop = subTops.atr;
+    var atS = atrSeriesCalc(rawAll, Math.max(2, ind.atr.period || 14));
+    var amn = Infinity, amx = -Infinity;
+    for(i = 0; i < n; i++){ var av = atS[off + i]; if(av !== null && isFinite(av)){ if(av < amn) amn = av; if(av > amx) amx = av; } }
+    var arng = Math.max(1e-12, amx - amn);
+    function AY(v){ return aTop + (amx - v) / arng * subH; }
+    var apts = []; for(i = 0; i < n; i++){ var av2 = atS[off + i]; if(av2 !== null && isFinite(av2)) apts.push(CX(i).toFixed(1) + "," + AY(av2).toFixed(1)); }
+    s += '<rect x="' + padL + '" y="' + aTop + '" width="' + plotW + '" height="' + subH + '" fill="#f6f8fb" stroke="#e2e8f2"/>'
+      + '<polyline fill="none" stroke="#0e7490" stroke-width="1.5" points="' + apts.join(" ") + '"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (aTop + 12) + '" fill="#5b6b80" font-size="10">ATR(' + (ind.atr.period || 14) + ") · maks $" + fmtPrice(amx === -Infinity ? 0 : amx) + "</text>";
+  }
+  /* Subpanel OBV */
+  if(ind.obv.on && subTops.obv){
+    var oTop = subTops.obv;
+    var obS = obvSeriesCalc(rawAll);
+    var omn = Infinity, omx = -Infinity;
+    for(i = 0; i < n; i++){ var ov = obS[off + i]; if(ov < omn) omn = ov; if(ov > omx) omx = ov; }
+    var orng = Math.max(1e-9, omx - omn);
+    function OY(v){ return oTop + (omx - v) / orng * subH; }
+    var opts = []; for(i = 0; i < n; i++) opts.push(CX(i).toFixed(1) + "," + OY(obS[off + i]).toFixed(1));
+    s += '<rect x="' + padL + '" y="' + oTop + '" width="' + plotW + '" height="' + subH + '" fill="#f6f8fb" stroke="#e2e8f2"/>'
+      + '<polyline fill="none" stroke="#7b61ff" stroke-width="1.5" points="' + opts.join(" ") + '"/>'
+      + '<text x="' + (padL + 4) + '" y="' + (oTop + 12) + '" fill="#5b6b80" font-size="10">OBV (kumulatif dari volume candle)</text>';
+  }
+  /* Sumbu waktu (WIB) */
+  for(var k = 0; k <= 4; k++){
+    var ti = Math.round(k * (n - 1) / 4), tx = CX(ti);
+    var anchor = k === 0 ? "start" : (k === 4 ? "end" : "middle");
+    s += '<text x="' + tx.toFixed(1) + '" y="' + (H - 4) + '" fill="#5b6b80" font-size="10.5" text-anchor="' + anchor + '">' + fmtAxisTime(rawVis[ti].t) + "</text>";
+  }
+  /* Crosshair */
+  var hv = CHART.hover - off;
+  s += '<g id="chCross" style="display:' + (hv >= 0 && hv < n ? "block" : "none") + '">'
+    + '<line id="chCrossLine" x1="' + (hv >= 0 && hv < n ? CX(hv) : 0) + '" y1="' + priceTop + '" x2="' + (hv >= 0 && hv < n ? CX(hv) : 0) + '" y2="' + (volTop + volH) + '" stroke="#0066e5" stroke-width="1.2" stroke-dasharray="4 3"/>'
+    + '<circle id="chCrossDot" cx="' + (hv >= 0 && hv < n ? CX(hv) : 0) + '" cy="' + (hv >= 0 && hv < n ? closesY[hv] : 0) + '" r="3.6" fill="#0066e5" stroke="#fff" stroke-width="1.4"/></g>';
+  /* Area tangkap pointer per candle (hanya mode kursor) */
+  if(CHART.tool === "cursor"){
+    for(i = 0; i < n; i++){
+      s += '<rect data-ci="' + (off + i) + '" x="' + (padL + slot * i).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + (volTop + volH) + '" fill="#ffffff" fill-opacity="0"/>';
+    }
+  }
+  return s + "</svg>";
+}
+function drawingSVG(d, CX, Y, off, n, padL, plotW){
+  var col = "#0066e5", dash = CHART.drawTmp === d ? ' stroke-dasharray="5 4"' : "";
+  function X(idx){ return CX(idx - off); }
+  if(d.type === "hline"){
+    if(d.p === undefined) return "";
+    return '<line x1="' + padL + '" y1="' + Y(d.p).toFixed(1) + '" x2="' + (padL + plotW) + '" y2="' + Y(d.p).toFixed(1) + '" stroke="' + col + '" stroke-width="1.6"' + dash + '/>'
+      + '<text x="' + (padL + plotW - 4) + '" y="' + (Y(d.p) - 4).toFixed(1) + '" fill="' + col + '" font-size="10" font-weight="700" text-anchor="end">$' + fmtPrice(d.p) + "</text>";
+  }
+  if(d.type === "text"){
+    var txp = X(d.i1), typ = Y(d.p1);
+    return '<text x="' + txp.toFixed(1) + '" y="' + typ.toFixed(1) + '" fill="' + col + '" font-size="12" font-weight="700">' + esc(d.text || "teks") + "</text>"
+      + '<circle cx="' + txp.toFixed(1) + '" cy="' + (typ + 4).toFixed(1) + '" r="2.4" fill="' + col + '"/>';
+  }
+  if(d.i2 === undefined) return "";
+  var x1 = X(d.i1), x2 = X(d.i2), y1 = Y(d.p1), y2 = Y(d.p2);
+  if(d.type === "trend"){
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="1.8"' + dash + '/>'
+      + '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="3" fill="' + col + '"/><circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="3" fill="' + col + '"/>';
+  }
+  if(d.type === "rect"){
+    return '<rect x="' + Math.min(x1, x2).toFixed(1) + '" y="' + Math.min(y1, y2).toFixed(1) + '" width="' + Math.abs(x2 - x1).toFixed(1) + '" height="' + Math.abs(y2 - y1).toFixed(1) + '" fill="' + col + '" fill-opacity="0.10" stroke="' + col + '" stroke-width="1.5"' + dash + "/>";
+  }
+  if(d.type === "fib"){
+    var ratios = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], out = "";
+    var xa = Math.min(x1, x2), xb = Math.max(x1, x2);
+    for(var ri = 0; ri < ratios.length; ri++){
+      var fp = d.p1 + (d.p2 - d.p1) * ratios[ri], fy = Y(fp);
+      out += '<line x1="' + xa.toFixed(1) + '" y1="' + fy.toFixed(1) + '" x2="' + xb.toFixed(1) + '" y2="' + fy.toFixed(1) + '" stroke="' + col + '" stroke-width="1.1" opacity="0.75"' + dash + '/>'
+        + '<text x="' + (xa + 3) + '" y="' + (fy - 3).toFixed(1) + '" fill="' + col + '" font-size="9.5">' + (ratios[ri] * 100).toFixed(1).replace(".0", "") + "% $" + fmtPrice(fp) + "</text>";
+    }
+    return out;
+  }
+  if(d.type === "measure"){
+    var dpct = d.p1 ? (d.p2 / d.p1 - 1) * 100 : 0, nb = Math.abs(d.i2 - d.i1);
+    var mxp = (x1 + x2) / 2, myp = Math.min(y1, y2) - 8;
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="1.6" stroke-dasharray="6 3"/>'
+      + '<rect x="' + (mxp - 74).toFixed(1) + '" y="' + (myp - 13).toFixed(1) + '" width="148" height="17" rx="4" fill="' + col + '"/>'
+      + '<text x="' + mxp.toFixed(1) + '" y="' + myp.toFixed(1) + '" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle">' + fmtPct(dpct) + " · " + nb + " candle · $" + fmtPrice(Math.abs(d.p2 - d.p1)) + "</text>";
+  }
+  if(d.type === "long" || d.type === "short"){
+    var entry = d.p1, target = d.p2, risk = Math.abs(target - entry);
+    var stop = d.type === "long" ? entry - risk : entry + risk;
+    var xa2 = Math.min(x1, x2), xb2 = Math.max(x1, x2);
+    var yE = Y(entry), yT = Y(target), yS = Y(stop);
+    var profitCol = "#0e9f5d", riskCol = "#e5484d";
+    return '<rect x="' + xa2.toFixed(1) + '" y="' + Math.min(yE, yT).toFixed(1) + '" width="' + (xb2 - xa2).toFixed(1) + '" height="' + Math.abs(yT - yE).toFixed(1) + '" fill="' + profitCol + '" fill-opacity="0.16" stroke="' + profitCol + '" stroke-width="1.2"' + dash + "/>"
+      + '<rect x="' + xa2.toFixed(1) + '" y="' + Math.min(yE, yS).toFixed(1) + '" width="' + (xb2 - xa2).toFixed(1) + '" height="' + Math.abs(yS - yE).toFixed(1) + '" fill="' + riskCol + '" fill-opacity="0.14" stroke="' + riskCol + '" stroke-width="1.2"' + dash + "/>"
+      + '<line x1="' + xa2.toFixed(1) + '" y1="' + yE.toFixed(1) + '" x2="' + xb2.toFixed(1) + '" y2="' + yE.toFixed(1) + '" stroke="' + col + '" stroke-width="1.4"/>'
+      + '<text x="' + (xa2 + 4) + '" y="' + (yT + (d.type === "long" ? 12 : -5)).toFixed(1) + '" fill="' + profitCol + '" font-size="10" font-weight="700">Target $' + fmtPrice(target) + " (" + fmtPct((target / entry - 1) * 100) + ")</text>"
+      + '<text x="' + (xa2 + 4) + '" y="' + (yE - 4).toFixed(1) + '" fill="' + col + '" font-size="10" font-weight="700">Entry $' + fmtPrice(entry) + "</text>"
+      + '<text x="' + (xa2 + 4) + '" y="' + (yS + (d.type === "long" ? -5 : 12)).toFixed(1) + '" fill="' + riskCol + '" font-size="10" font-weight="700">Stop $' + fmtPrice(stop) + " (R:R 1:1)</text>";
+  }
+  return "";
+}
+function panelChartSVG(p){
+  var cds = p.candles.slice(-56); if(cds.length < 2) return "";
+  var W = 520, H = 150, padR = 56, plotW = W - padR - 4;
+  var mn = Infinity, mx = -Infinity;
+  cds.forEach(function(c){ if(c.l < mn) mn = c.l; if(c.h > mx) mx = c.h; });
+  var rng = Math.max(1e-12, mx - mn);
+  function Y(p2){ return 8 + (mx - p2) / rng * (H - 26); }
+  var slot = plotW / cds.length, bw = Math.max(1.6, Math.min(slot * 0.62, 10));
+  var s = '<svg class="cchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafik mini ' + p.sym + '">';
+  cds.forEach(function(c, i){
+    var cx = 4 + slot * i + slot / 2, col = c.c >= c.o ? "#0e9f5d" : "#e5484d";
+    var bT = Math.min(Y(c.o), Y(c.c)), bH = Math.max(1, Math.abs(Y(c.c) - Y(c.o)));
+    s += '<line x1="' + cx.toFixed(1) + '" y1="' + Y(c.h).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + Y(c.l).toFixed(1) + '" stroke="' + col + '"/>'
+      + '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + bT.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bH.toFixed(1) + '" fill="' + col + '"/>';
+  });
+  var lc = cds[cds.length - 1].c;
+  s += '<text x="' + (W - padR + 5) + '" y="' + (Y(lc) + 3).toFixed(1) + '" fill="#5b6b80" font-size="10">$' + fmtPrice(lc) + "</text></svg>";
+  return s;
+}
+function indRowHTML(key, label, nums){
+  var st = CHART.ind[key];
+  var h = '<div class="indrow"><label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" data-ind="' + key + '" ' + (st.on ? "checked" : "") + "> " + label + "</label>";
+  (nums || []).forEach(function(nm){
+    h += '<span class="muted">' + nm[1] + '</span><input type="number" data-indnum="' + key + ":" + nm[0] + '" value="' + st[nm[0]] + '" step="any" min="1" aria-label="' + label + " " + nm[1] + '">';
+  });
+  return h + "</div>";
+}
+function alertsHTML(){
+  var list = ALERTS.slice().sort(function(a, b){ return (a.sym === SEL_ASSET ? 0 : 1) - (b.sym === SEL_ASSET ? 0 : 1); });
+  var condLabel = {above: "≥ di atas", below: "≤ di bawah", cross_up: "menembus ↑", cross_down: "menembus ↓"};
+  var rows = list.length ? list.map(function(al){
+    var st = al.hit ? '<span class="tag warn">TERPICU ' + esc(al.hitAt || "") + "</span>" : '<span class="tag ok">AKTIF</span>';
+    return '<div class="alertrow' + (al.hit ? " hit" : "") + '"><strong>' + al.sym + "/USDT</strong><span>" + (condLabel[al.cond] || al.cond) + " $" + fmtPrice(al.price) + "</span>"
+      + (al.once ? '<span class="tag">sekali saja</span>' : "") + st
+      + '<span style="flex:1"></span><button class="btn small" data-adel="' + al.id + '">Hapus</button></div>';
+  }).join("") : '<p class="muted small" style="margin:4px 0">Belum ada alert harga. Buat alert untuk aset yang sedang dibuka atau aset lain — alert tersimpan di browser ini dan diperiksa setiap harga live masuk.</p>';
+  var notifBtn = (typeof Notification !== "undefined")
+    ? '<button class="tbtn" data-anotif="1">🔔 Notifikasi Browser: ' + (Notification.permission === "granted" ? "AKTIF" : Notification.permission === "denied" ? "DITOLAK browser" : "izinkan") + "</button>"
+    : '<span class="small muted">Notifikasi browser tidak didukung di sini — alert tetap tampil di dalam aplikasi.</span>';
+  return '<div class="alertbox"><h3 style="margin:0 0 6px">Alert Harga — ' + SEL_ASSET + '/USDT</h3>'
+    + '<div class="chart-tools" style="margin-bottom:4px"><select id="alCond" aria-label="Kondisi alert">'
+    + '<option value="cross_up">Menembus ke atas (crossing up)</option><option value="cross_down">Menembus ke bawah (crossing down)</option>'
+    + '<option value="above">Berada di atas harga (≥)</option><option value="below">Berada di bawah harga (≤)</option></select>'
+    + '<input type="number" id="alPrice" step="any" min="0" placeholder="Harga target $" value="' + (t_priceForAlert()) + '" aria-label="Harga target alert" style="width:150px">'
+    + '<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600"><input type="checkbox" id="alOnce"> Sekali saja</label>'
+    + '<button class="tbtn" data-aadd="1">＋ Buat Alert</button>' + notifBtn + "</div>"
+    + rows + "</div>";
+}
+var ALERT_DRAFT = null, LAYOUT_DRAFT = "";
+function t_priceForAlert(){ if(ALERT_DRAFT !== null && ALERT_DRAFT !== "") return ALERT_DRAFT; var t = LIVE.tickers[SEL_ASSET]; return t ? t.price : ""; }
+function panelsHTML(){
+  if(CHART.layout < 2) return "";
+  var need = CHART.layout - 1, h = '<div class="panels l' + CHART.layout + '">';
+  for(var i = 0; i < need; i++){
+    var p = CHART.panels[i]; if(!p) continue;
+    var pt = LIVE.tickers[p.sym];
+    h += '<div class="panelchart"><div class="phead"><select data-panelsym="' + i + '" aria-label="Aset panel ' + (i + 2) + '">'
+      + ASSET_DEFS.map(function(a){ return '<option value="' + a.sym + '"' + (a.sym === p.sym ? " selected" : "") + ">" + a.sym + "/USDT</option>"; }).join("")
+      + '</select><strong>' + (pt ? "$" + fmtPrice(pt.price) : "—") + '</strong><span class="small ' + (pt && pt.chgPct >= 0 ? "pos" : "neg") + '">' + (pt ? fmtPct(pt.chgPct) : "") + '</span>'
+      + '<span class="small muted">' + chartTfDef().label + " · " + esc(p.src || "memuat…") + "</span></div>"
+      + (p.candles.length ? panelChartSVG(p) : '<p class="muted small">' + (p.err ? "Gagal memuat panel: " + esc(p.err) : "Memuat candle panel…") + "</p>")
+      + "</div>";
+  }
+  return h + "</div>";
+}
+function chartSectionHTML(t){
+  var tfd = chartTfDef();
+  var typeBtns = '<span class="seg" role="group" aria-label="Tipe grafik">'
+    + CHART_TYPES.map(function(x){ return '<button data-cmode="' + x.id + '" aria-pressed="' + (CHART.mode === x.id) + '">' + x.label + "</button>"; }).join("") + "</span>";
+  var tfBtns = '<span class="seg" role="group" aria-label="Timeframe grafik">'
+    + CHART_TFS.map(function(x){ return '<button data-ctf="' + x.id + '" aria-pressed="' + (CHART.tf === x.id) + '">' + x.label + "</button>"; }).join("") + "</span>";
+  var toolDefs = [["cursor", "Kursor"], ["trend", "Garis Tren"], ["hline", "Garis Horizontal"], ["fib", "Fibonacci"], ["rect", "Kotak"], ["text", "Teks"], ["measure", "Ukur"], ["long", "Posisi Long"], ["short", "Posisi Short"], ["erase", "Hapus Gambar"]];
+  var toolBtns = '<span class="seg" role="group" aria-label="Alat gambar">'
+    + toolDefs.map(function(x){ return '<button data-ctool="' + x[0] + '" aria-pressed="' + (CHART.tool === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span>";
+  var layoutNames = Object.keys(LAYOUTS);
+  var html = '<div class="chartbox" id="chartBox">'
+    + '<div class="chart-tools"><span class="lbl" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)">Simbol</span>'
+    + '<input type="search" id="symSearch" list="symList" placeholder="Cari simbol… mis. SOL" aria-label="Cari simbol" style="width:170px;min-height:38px;padding:6px 9px">'
+    + '<datalist id="symList">' + ASSET_DEFS.map(function(a){ return '<option value="' + a.sym + '">' + a.sym + "/USDT · " + esc(a.name) + (FAVS.indexOf(a.sym) >= 0 ? " ★ favorit" : "") + "</option>"; }).join("") + "</datalist>"
+    + RECENTS.filter(function(s){ return s !== SEL_ASSET; }).map(function(s){ return '<button class="tbtn" data-recsym="' + s + '">' + s + "</button>"; }).join("")
+    + '<span class="small muted">Sumber data: Binance Vision (utama) / OKX (fallback)</span></div>'
+    + '<div class="chart-ctrls"><span class="lbl">Tipe</span>' + typeBtns + '<span class="lbl">Timeframe</span>' + tfBtns + "</div>"
+    + '<div class="chart-tools"><button class="tbtn" data-indtoggle="1" aria-pressed="' + CHART.showInd + '">📊 Indikator</button>' + toolBtns
+    + '<input type="text" id="drawTextVal" placeholder="Isi teks gambar…" value="' + esc(CHART.drawText || "") + '" aria-label="Isi teks untuk alat teks" style="width:150px;min-height:38px;padding:6px 9px">'
+    + '<button class="tbtn" data-dhide="1" aria-pressed="' + CHART.hideDraw + '">👁 Sembunyikan Gambar</button>'
+    + '<button class="tbtn" data-dlock="1" aria-pressed="' + CHART.lockDraw + '">🔒 Kunci Gambar</button>'
+    + '<button class="tbtn" data-dclear="1">🗑 Hapus Semua Gambar</button></div>'
+    + '<div class="chart-tools"><span class="lbl" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)">Bandingkan</span>'
+    + '<select id="cmpSel" aria-label="Aset pembanding"><option value="">— tidak ada —</option>'
+    + ASSET_DEFS.filter(function(a){ return a.sym !== SEL_ASSET; }).map(function(a){ return '<option value="' + a.sym + '"' + (CHART.compare === a.sym ? " selected" : "") + ">" + a.sym + "/USDT</option>"; }).join("") + "</select>"
+    + '<span class="lbl" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)">Panel</span>'
+    + '<span class="seg" role="group" aria-label="Jumlah panel grafik"><button data-clayout="1" aria-pressed="' + (CHART.layout === 1) + '">1</button><button data-clayout="2" aria-pressed="' + (CHART.layout === 2) + '">2</button><button data-clayout="4" aria-pressed="' + (CHART.layout === 4) + '">4</button></span>'
+    + '<button class="tbtn" data-replay="1" aria-pressed="' + CHART.replay.on + '">⏪ Putar Ulang</button>'
+    + '<button class="tbtn" data-full="1">⛶ Layar Penuh</button>'
+    + '<button class="tbtn" data-png="1">🖼 Ekspor PNG</button>'
+    + '<button class="tbtn" data-csv="1">⬇ CSV Candle</button></div>'
+    + '<div class="chart-tools"><span class="lbl" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)">Layout Tersimpan</span>'
+    + '<input type="text" id="layoutName" placeholder="Nama layout…" value="' + esc(LAYOUT_DRAFT) + '" aria-label="Nama layout" style="width:150px;min-height:38px;padding:6px 9px">'
+    + '<button class="tbtn" data-lsave="1">💾 Simpan Layout</button>'
+    + '<select id="layoutSel" aria-label="Pilih layout tersimpan"><option value="">— pilih layout —</option>' + layoutNames.map(function(nm){ return '<option value="' + esc(nm) + '">' + esc(nm) + "</option>"; }).join("") + "</select>"
+    + '<button class="tbtn" data-lload="1">Muat</button><button class="tbtn" data-ldel="1">Hapus Layout</button></div>';
+  if(CHART.showInd){
+    html += '<div class="indpanel"><div class="indgrid">'
+      + indRowHTML("sma", "SMA", [["period", "periode"]])
+      + indRowHTML("ema", "EMA", [["period", "periode"]])
+      + indRowHTML("bb", "Bollinger Bands", [["period", "periode"], ["mult", "× deviasi"]])
+      + indRowHTML("vwap", "VWAP (dari jendela data)", [])
+      + indRowHTML("rsi", "RSI", [["period", "periode"]])
+      + indRowHTML("stoch", "Stochastic", [["period", "%K"], ["smooth", "%D"]])
+      + indRowHTML("macd", "MACD", [["fast", "cepat"], ["slow", "lambat"], ["signal", "sinyal"]])
+      + indRowHTML("atr", "ATR", [["period", "periode"]])
+      + indRowHTML("obv", "OBV", [])
+      + '</div><p class="small muted" style="margin:6px 0 0">Semua indikator dihitung di browser dari candle asli yang sedang dimuat — garis warna: SMA emas, EMA ungu, Bollinger biru, VWAP teal putus-putus.</p></div>';
+  }
+  if(CHART.replay.on){
+    html += '<div class="replaybar"><strong>⏪ Putar Ulang</strong>'
+      + '<button class="rbtn" data-rstep="-10" aria-label="Mundur 10 candle">⏮</button>'
+      + '<button class="rbtn" data-rstep="-1" aria-label="Mundur 1 candle">◀</button>'
+      + '<button class="rbtn" data-rplay="1">' + (CHART.replay.playing ? "⏸ Jeda" : "▶ Putar") + "</button>"
+      + '<button class="rbtn" data-rstep="1" aria-label="Maju 1 candle">▶|</button>'
+      + '<button class="rbtn" data-rstep="10" aria-label="Maju 10 candle">⏭</button>'
+      + '<label style="font-size:13px;font-weight:600">Kecepatan <select id="rSpeed" aria-label="Kecepatan putar ulang"><option value="0.5"' + (CHART.replay.speed === 0.5 ? " selected" : "") + '>0,5×</option><option value="1"' + (CHART.replay.speed === 1 ? " selected" : "") + '>1×</option><option value="2"' + (CHART.replay.speed === 2 ? " selected" : "") + '>2×</option><option value="4"' + (CHART.replay.speed === 4 ? " selected" : "") + '>4×</option></select></label>'
+      + '<span class="mono" style="font-size:13px">Candle ' + Math.min(CHART.replay.idx, CHART.candles.length) + " / " + CHART.candles.length + '</span>'
+      + '<button class="rbtn" data-rexit="1">✕ Keluar</button></div>';
+  }
+  if(CHART.tool !== "cursor"){
+    var hints = {trend: "Klik/tap titik awal, seret, lalu lepas di titik akhir untuk menggambar garis tren.", hline: "Klik/tap sekali pada harga untuk menaruh garis horizontal.", fib: "Seret dari titik awal ke titik akhir ayunan harga untuk Fibonacci retracement.", rect: "Seret untuk menggambar kotak area.", text: "Isi teks pada kolom di atas, lalu klik/tap posisi pada grafik.", measure: "Seret untuk mengukur jarak: perubahan %, jumlah candle, dan selisih harga.", long: "Seret dari harga entry ke harga target — kotak hijau = target, kotak merah = stop (R:R 1:1).", short: "Seret dari harga entry ke harga target (di bawah) — kotak hijau = target, kotak merah = stop (R:R 1:1).", erase: "Klik/tap gambar yang ingin dihapus."};
+    html += '<div class="chart-tools"><span class="drawhint">✏️ ' + (hints[CHART.tool] || "") + (CHART.lockDraw ? " · Gambar sedang TERKUNCI." : "") + "</span></div>";
+  }
+  if(CHART.candles.length){
+    html += '<div class="chart-readout" id="chartReadout" aria-live="polite">' + chartReadoutHTML() + "</div>"
+      + candleChartSVG(t);
+  } else if(CHART.loading){
+    html += '<div class="chart-load">Memuat candle ' + SEL_ASSET + "/USDT timeframe " + tfd.label + " dari " + sourceLabel() + "…</div>";
+  } else if(CHART.error){
+    html += '<div class="chart-err"><strong>Grafik candle belum bisa dimuat.</strong><br>Binance Vision dan OKX tidak mengembalikan candle saat ini (' + esc(CHART.error) + '). Tidak ada candle buatan yang ditampilkan.'
+      + '<div style="margin-top:8px"><button class="btn small" data-cretry="1">↻ Coba Muat Lagi</button></div></div>';
+  } else {
+    html += '<div class="chart-load">Menyiapkan grafik candle ' + SEL_ASSET + "/USDT…</div>";
+  }
+  var legend = [];
+  if(CHART.ind.sma.on) legend.push('<span style="color:#e8a100;font-weight:700">— SMA ' + CHART.ind.sma.period + "</span>");
+  if(CHART.ind.ema.on) legend.push('<span style="color:#9333ea;font-weight:700">— EMA ' + CHART.ind.ema.period + "</span>");
+  if(CHART.ind.bb.on) legend.push('<span style="color:#0066e5;font-weight:700">— Bollinger ' + CHART.ind.bb.period + "/" + CHART.ind.bb.mult + "</span>");
+  if(CHART.ind.vwap.on) legend.push('<span style="color:#0e7490;font-weight:700">— VWAP</span>');
+  if(CHART.compare && CHART.cmpCandles.length) legend.push('<span style="color:#7b61ff;font-weight:700">- - ' + CHART.compare + " (% ternormalisasi, skala sendiri)</span>");
+  var meta = "";
+  if(CHART.candles.length){
+    meta = "Sumber candle: <strong>" + esc(CHART.src || sourceLabel()) + "</strong> · " + CHART.candles.length + " candle " + tfd.label + " (OHLC asli)"
+      + " · diperbarui " + new Date(CHART.fetchedAt).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta"}) + " WIB"
+      + (CHART.loading ? " · memuat ulang…" : "")
+      + (CHART.error ? ' · <span class="staleflag">Gagal memperbarui (' + esc(CHART.error) + ") — menampilkan candle terakhir yang berhasil diambil.</span>" : "")
+      + (!dataFresh() ? ' · <span class="staleflag">Data live STALE — garis harga terakhir mungkin belum mutakhir.</span>' : "");
+  }
+  html += '<div class="chart-meta">' + meta + legend.join("") + '<span>Sentuh / arahkan kursor ke candle untuk membaca waktu, O/H/L/C, perubahan, dan volume. Sumbu waktu dalam WIB.</span></div>'
+    + panelsHTML()
+    + "</div>"
+    + alertsHTML();
+  return html;
+}
+/* ===== Putar ulang (replay) dari klines historis yang sudah dimuat ===== */
+function stopReplay(){
+  if(CHART.replay.timer){ clearInterval(CHART.replay.timer); CHART.replay.timer = null; }
+  CHART.replay.playing = false; CHART.replay.on = false;
+}
+function startReplay(){
+  if(CHART.candles.length < 10){ toast("Candle belum cukup untuk putar ulang — tunggu grafik selesai dimuat."); return; }
+  CHART.replay.on = true; CHART.replay.idx = Math.min(40, CHART.candles.length - 1); CHART.replay.playing = false;
+  renderAssetDetail();
+}
+function replayPlayPause(){
+  if(CHART.replay.playing){
+    if(CHART.replay.timer) clearInterval(CHART.replay.timer);
+    CHART.replay.timer = null; CHART.replay.playing = false; renderAssetDetail(); return;
+  }
+  CHART.replay.playing = true;
+  var stepMs = Math.max(120, 700 / (CHART.replay.speed || 1));
+  CHART.replay.timer = setInterval(function(){
+    if(CHART.replay.idx >= CHART.candles.length){
+      if(CHART.replay.timer) clearInterval(CHART.replay.timer);
+      CHART.replay.timer = null; CHART.replay.playing = false; renderAssetDetail(); return;
+    }
+    CHART.replay.idx++; CHART.hover = CHART.replay.idx - 1;
+    renderAssetDetail();
+  }, stepMs);
+  renderAssetDetail();
+}
+/* ===== Alert harga: diperiksa setiap harga live masuk ===== */
+var PREV_PX = {};
+function checkAlerts(){
+  ASSET_DEFS.forEach(function(a){
+    var t = LIVE.tickers[a.sym]; if(!t || !t.price) return;
+    var prev = PREV_PX[a.sym], now = t.price, changed = false;
+    ALERTS.forEach(function(al){
+      if(al.sym !== a.sym || al.hit) return;
+      var hit = false;
+      if(al.cond === "above") hit = now >= al.price;
+      else if(al.cond === "below") hit = now <= al.price;
+      else if(al.cond === "cross_up") hit = prev !== undefined && prev < al.price && now >= al.price;
+      else if(al.cond === "cross_down") hit = prev !== undefined && prev > al.price && now <= al.price;
+      if(hit){
+        al.hit = true; al.hitAt = nowStr(); changed = true;
+        var msg = "🔔 Alert " + al.sym + "/USDT terpicu: harga $" + fmtPrice(now) + " (target $" + fmtPrice(al.price) + ", " + al.cond + ").";
+        toast(msg);
+        audit("ALERT HARGA", msg);
+        try{ if(typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("QBit — Alert Harga", {body: msg}); }catch(e){}
+      }
+    });
+    PREV_PX[a.sym] = now;
+    if(changed){ saveUI(); renderAssetDetail(); renderAudit(); }
+  });
+}
+/* ===== Ekspor grafik PNG & candle CSV ===== */
+function exportChartPNG(){
+  var svg = document.getElementById("candleSvg");
+  if(!svg){ toast("Grafik belum tampil — tidak ada yang diekspor."); return; }
+  try{
+    var xml = new XMLSerializer().serializeToString(svg);
+    var blob = new Blob([xml], {type: "image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var scale = 2, cv = document.createElement("canvas");
+      cv.width = img.width * scale || 1440; cv.height = img.height * scale || 640;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(function(b){
+        if(!b){ toast("Ekspor PNG gagal di browser ini."); return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "qbit-chart-" + SEL_ASSET + "USDT-" + CHART.tf + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("PNG grafik " + SEL_ASSET + "/USDT " + chartTfDef().label + " terunduh.");
+      }, "image/png");
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); toast("Ekspor PNG gagal — SVG tidak dapat dirender."); };
+    img.src = url;
+  }catch(e){ toast("Ekspor PNG gagal: " + e.message); }
+}
+function exportCandleCSV(){
+  if(!CHART.candles.length){ toast("Belum ada candle untuk diekspor."); return; }
+  var rows = [["waktu_iso", "waktu_wib", "open", "high", "low", "close", "volume"]];
+  CHART.candles.forEach(function(c){ rows.push([new Date(c.t).toISOString(), fmtCandleTime(c.t), c.o, c.h, c.l, c.c, c.v]); });
+  download("qbit-candles-" + SEL_ASSET + "USDT-" + CHART.tf + ".csv", toCSV(rows), "text/csv;charset=utf-8");
+  toast("CSV " + CHART.candles.length + " candle " + SEL_ASSET + "/USDT terunduh.");
+}
+/* ===== Ringkasan simbol: performa multi-rentang, sinyal teknis, musiman (semua dari klines asli) ===== */
+function fetchOverview(sym){
+  if(OVERVIEW.loading) return;
+  if(OVERVIEW.sym === sym && OVERVIEW.daily.length && Date.now() - OVERVIEW.at < 60000) return;
+  OVERVIEW.loading = true; OVERVIEW.sym = sym; OVERVIEW.err = "";
+  fetchKlinesFor(sym, "1d", 400).then(function(res){
+    if(OVERVIEW.sym !== sym) { OVERVIEW.loading = false; return; }
+    OVERVIEW.daily = res.candles; OVERVIEW.at = Date.now(); OVERVIEW.loading = false;
+    renderAssetDetail();
+  }).catch(function(e){
+    if(OVERVIEW.sym !== sym) { OVERVIEW.loading = false; return; }
+    OVERVIEW.loading = false; OVERVIEW.err = (e && e.message) || "gagal";
+    renderAssetDetail();
+  });
+}
+function techSummaryHTML(){
+  var k = LIVE.klines[SEL_ASSET];
+  if(!k || !k.closes || k.closes.length < 30) return '<p class="muted small">Indikator 1 jam masih dimuat untuk ringkasan teknis…</p>';
+  var closes = k.closes.slice(), price = closes[closes.length - 1];
+  function sig(v){ return v > 0 ? '<span class="tag long">Beli</span>' : (v < 0 ? '<span class="tag short">Jual</span>' : '<span class="tag">Netral</span>'); }
+  var osc = [];
+  var r = rsiFrom(closes, 14);
+  osc.push(["RSI(14)", r === null ? "—" : r.toFixed(0), r === null ? 0 : (r < 30 ? 1 : (r > 70 ? -1 : 0))]);
+  var st = stochSeriesCalc(k.closes.map(function(cv, i){ return {h: k.closes[i], l: k.closes[i], c: cv, v: k.vols[i] || 0, o: cv, t: 0}; }), 14, 3);
+  var kv = st.k[st.k.length - 1];
+  osc.push(["Stochastic %K (basis close)", kv === null || kv === undefined ? "—" : kv.toFixed(0), (kv === null || kv === undefined) ? 0 : (kv < 20 ? 1 : (kv > 80 ? -1 : 0))]);
+  var ms = macdSeriesCalc(closes, 12, 26, 9), hv = ms.hist[ms.hist.length - 1];
+  osc.push(["MACD histogram", hv.toFixed(4), hv > 0 ? 1 : (hv < 0 ? -1 : 0)]);
+  var mom = closes.length > 12 ? (price / closes[closes.length - 13] - 1) * 100 : 0;
+  osc.push(["Momentum 12j", fmtPct(mom), mom > 0.3 ? 1 : (mom < -0.3 ? -1 : 0)]);
+  var mas = [];
+  [[10, "SMA"], [20, "SMA"], [50, "SMA"], [10, "EMA"], [20, "EMA"], [50, "EMA"]].forEach(function(cfg){
+    var per = cfg[0]; if(closes.length < per + 2) return;
+    var val = cfg[1] === "SMA" ? smaSeries(closes, per)[closes.length - 1] : emaSeries(closes, per)[closes.length - 1];
+    if(val === null || val === undefined) return;
+    mas.push([cfg[1] + per, "$" + fmtPrice(val), price > val ? 1 : (price < val ? -1 : 0)]);
+  });
+  function block(title, rows){
+    var buy = rows.filter(function(x){ return x[2] > 0; }).length, sell = rows.filter(function(x){ return x[2] < 0; }).length;
+    return "<div><h4 style='margin:0 0 4px;font-size:13.5px'>" + title + "</h4>"
+      + rows.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13px"><span>' + x[0] + '</span><span class="mono">' + x[1] + "</span>" + sig(x[2]) + "</div>"; }).join("")
+      + '<p class="small" style="margin:5px 0 0">Beli: <strong class="pos">' + buy + '</strong> · Jual: <strong class="neg">' + sell + '</strong> · Netral: <strong>' + (rows.length - buy - sell) + "</strong></p></div>";
+  }
+  var totB = osc.concat(mas).filter(function(x){ return x[2] > 0; }).length, totS = osc.concat(mas).filter(function(x){ return x[2] < 0; }).length;
+  var verdict = totB > totS ? "Cenderung BELI" : (totS > totB ? "Cenderung JUAL" : "NETRAL");
+  return '<p class="small" style="margin:0 0 8px">Ringkasan keseluruhan (indikatif): <strong>' + verdict + "</strong> — Beli " + totB + " · Jual " + totS + " · Netral " + (osc.length + mas.length - totB - totS) + '. Dihitung dari klines 1 jam asli; bukan saran keuangan.</p>'
+    + '<div class="grid g2">' + block("Osilator", osc) + block("Rata-rata Bergerak (vs harga)", mas) + "</div>";
+}
+function overviewHTML(){
+  var t = LIVE.tickers[SEL_ASSET];
+  var head = '<div style="margin-top:16px;border-top:2px solid var(--line);padding-top:12px"><h2 style="font-size:17px;margin:0 0 6px">Ringkasan Simbol — ' + SEL_ASSET + '/USDT</h2>';
+  if(OVERVIEW.sym !== SEL_ASSET || (!OVERVIEW.daily.length && !OVERVIEW.err)){
+    return head + '<p class="muted small">Memuat candle harian asli untuk performa &amp; musiman…</p></div>';
+  }
+  if(OVERVIEW.err && !OVERVIEW.daily.length){
+    return head + '<p class="small">Gagal memuat candle harian (' + esc(OVERVIEW.err) + ') — performa multi-rentang &amp; musiman tidak ditampilkan daripada memakai angka buatan.</p>' + techSummaryHTML() + "</div>";
+  }
+  var d = OVERVIEW.daily, last = d[d.length - 1].c;
+  function chgDays(days){
+    if(d.length <= days) return null;
+    var prev = d[d.length - 1 - days].c;
+    return prev ? (last / prev - 1) * 100 : null;
+  }
+  var ranges = [["24 jam", t ? t.chgPct : null], ["1 Minggu", chgDays(7)], ["1 Bulan", chgDays(30)], ["3 Bulan", chgDays(90)], ["1 Tahun", chgDays(365)]];
+  var perf = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">' + ranges.map(function(rg){
+    return '<div style="border:1px solid var(--line);border-radius:9px;padding:7px 12px;min-width:96px"><div class="small muted" style="font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.5px">' + rg[0] + '</div>'
+      + '<div class="mono" style="font-weight:700;font-size:15px" >' + (rg[1] === null ? '<span class="muted" title="Candle harian yang tersedia belum cukup">data &lt; ' + "rentang</span>" : '<span class="' + (rg[1] >= 0 ? "pos" : "neg") + '">' + fmtPct(rg[1]) + "</span>") + "</div></div>";
+  }).join("") + '</div><p class="small muted" style="margin:0 0 10px">Dari ' + d.length + ' candle harian asli (' + fmtDateID(d[0].t) + " — " + fmtDateID(d[d.length - 1].t) + '). Rentang yang melebihi data tersedia ditandai, bukan dikarang.</p>';
+  /* Musiman: rata-rata return harian per bulan kalender */
+  var mSum = {}, mCnt = {};
+  for(var i = 1; i < d.length; i++){
+    var mth = new Date(d[i].t).getUTCMonth(), rr = d[i - 1].c ? (d[i].c / d[i - 1].c - 1) * 100 : 0;
+    mSum[mth] = (mSum[mth] || 0) + rr; mCnt[mth] = (mCnt[mth] || 0) + 1;
+  }
+  var mNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var mAvgs = mNames.map(function(_, mi){ return mCnt[mi] ? mSum[mi] / mCnt[mi] : null; });
+  var mMax = Math.max.apply(null, mAvgs.map(function(v){ return v === null ? 0 : Math.abs(v); }).concat([0.01]));
+  var seas = '<h3 style="margin:12px 0 4px">Musiman — Rata-rata Return Harian per Bulan</h3><div style="display:flex;gap:4px;align-items:flex-end;height:74px;border-bottom:1px solid var(--line);padding-top:6px">'
+    + mAvgs.map(function(v, mi){
+      if(v === null) return '<div style="flex:1;text-align:center"><div class="muted" style="font-size:10px">—</div><div style="font-size:10px" class="muted">' + mNames[mi] + "</div></div>";
+      var hh = Math.max(6, Math.abs(v) / mMax * 44);
+      return '<div style="flex:1;text-align:center" title="' + mNames[mi] + ": rata-rata " + fmtPct(v) + " per hari (" + mCnt[mi] + ' hari sampel)"><div style="margin:0 auto;width:70%;height:' + hh.toFixed(0) + 'px;background:' + (v >= 0 ? "var(--green)" : "var(--red)") + ';border-radius:4px 4px 0 0;opacity:.8"></div><div style="font-size:10px" class="mono">' + (v >= 0 ? "+" : "") + v.toFixed(2) + '%</div><div style="font-size:10px" class="muted">' + mNames[mi] + "</div></div>";
+    }).join("") + '</div><p class="small muted" style="margin:4px 0 0">Rata-rata return harian dikelompokkan menurut bulan kalender dari candle harian di atas (±' + Math.max(1, Math.round(d.length / 365)) + ' tahun sampel). Pola musiman masa lalu tidak menjamin pengulangan.</p>';
+  return head + perf + techSummaryHTML() + seas + "</div>";
+}
+/* ===== Layout grafik bernama ===== */
+function applyLayout(name){
+  var L = LAYOUTS[name]; if(!L) return;
+  CHART.mode = L.mode || "candle";
+  var tfChanged = L.tf && L.tf !== CHART.tf;
+  if(L.tf) CHART.tf = L.tf;
+  if(L.ind){ var di = defaultIndicators(); for(var kk in di){ if(L.ind[kk]){ for(var pp in di[kk]){ if(typeof L.ind[kk][pp] === typeof di[kk][pp]) di[kk][pp] = L.ind[kk][pp]; } } } CHART.ind = di; }
+  CHART.compare = L.compare || "";
+  CHART.layout = L.layout || 1;
+  saveUI(); syncHash();
+  if(tfChanged || CHART.compare) fetchChartKlines(); else { fetchCompareKlines(); fetchPanelKlines(); }
+  renderAssetDetail();
+  toast("Layout '" + name + "' dimuat.");
 }
 function renderAssetDetail(){
   var box = $("assetDetail"); if(!box) return;
   var a = assetDef(SEL_ASSET); if(!a) return;
+  /* Jangan menimpa tampilan saat pengguna sedang mengetik di kolom chart (teks gambar, harga alert, nama layout, periode indikator). */
+  var ae = document.activeElement;
+  if(ae && box.contains(ae) && ae.tagName === "INPUT" && (ae.type === "text" || ae.type === "search" || ae.type === "number")) return;
   var t = LIVE.tickers[SEL_ASSET];
   var head = '<div class="pair-line">' + coinHTML(SEL_ASSET, true)
     + '<div><div style="font-size:19px;font-weight:800;line-height:1.15">' + SEL_ASSET + '/USDT <span class="muted" style="font-weight:600;font-size:14px">' + esc(a.name) + '</span></div>'
@@ -2450,24 +3575,13 @@ function renderAssetDetail(){
   var spreadPct = t.price ? spread / t.price * 100 : 0;
   var mid = (t.ask && t.bid) ? (t.ask + t.bid) / 2 : t.price;
   var bidW = mid ? Math.max(8, Math.min(100, t.bid / mid * 100 - 2)) : 50;
-  var k = LIVE.klines[SEL_ASSET];
-  var chart = '<p class="muted small">Grafik klines 1 jam sedang dimuat…</p>';
-  if(k && k.closes.length > 1){
-    var cs = k.closes.slice(-60), mn = Math.min.apply(null, cs), mx = Math.max.apply(null, cs), rng = Math.max(1e-12, mx - mn);
-    var W = 560, H = 150, pts = cs.map(function(v, i){ return (i * (W / (cs.length - 1))).toFixed(1) + "," + (H - 8 - ((v - mn) / rng) * (H - 20)).toFixed(1); }).join(" ");
-    var colr = t.chgPct >= 0 ? "#0e9f5d" : "#e5484d";
-    chart = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik harga ' + SEL_ASSET + ' dari klines 1 jam asli">'
-      + '<polygon fill="' + colr + '" opacity="0.10" points="0,' + H + ' ' + pts + ' ' + W + ',' + H + '"/>'
-      + '<polyline fill="none" stroke="' + colr + '" stroke-width="2.4" points="' + pts + '"/>'
-      + '<text x="2" y="12" fill="var(--ink2)" font-size="11">Tertinggi klines: $' + fmtPrice(mx) + '</text>'
-      + '<text x="2" y="' + (H - 2) + '" fill="var(--ink2)" font-size="11">Terendah klines: $' + fmtPrice(mn) + ' · 60 candle 1 jam terakhir</text></svg>';
-  }
   box.innerHTML = head
-    + '<div class="adet" style="margin-top:12px">'
-    + '<div><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:11px">Harga Terakhir (Live)</div>'
+    + '<div style="margin-top:12px"><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:11px">Harga Terakhir (Live)</div>'
     + '<div class="big-price">$' + fmtPrice(t.price) + '</div>'
-    + '<span class="chgpill ' + (t.chgPct >= 0 ? "up" : "dn") + '">' + fmtPct(t.chgPct) + ' · 24 jam</span>'
-    + '<div style="margin-top:10px">' + chart + "</div></div>"
+    + '<span class="chgpill ' + (t.chgPct >= 0 ? "up" : "dn") + '">' + fmtPct(t.chgPct) + ' · 24 jam</span></div>'
+    + chartSectionHTML(t)
+    + overviewHTML()
+    + '<div class="grid g2" style="margin-top:14px">'
     + '<div><h3 style="margin-top:0">Statistik 24 Jam</h3><div class="statgrid">'
     + '<div><div class="sl">Tertinggi 24j</div><div class="sv">$' + fmtPrice(t.high) + '</div></div>'
     + '<div><div class="sl">Terendah 24j</div><div class="sv">$' + fmtPrice(t.low) + '</div></div>'
@@ -2485,6 +3599,208 @@ function renderAssetDetail(){
     + "</div>"
     + '<p class="small muted" style="margin:8px 0 0">Bid/ask adalah harga terbaik dari ticker exchange (bukan order book penuh). Bot paper memakai harga ini untuk menilai posisi — tidak ada order sungguhan.</p></div>'
     + "</div>";
+}
+/* ===== Interaksi ruang kerja Chart v3.0 (delegasi di #assetDetail yang persisten) ===== */
+var assetDetailEl = $("assetDetail");
+function svgPoint(ev){
+  var svg = document.getElementById("candleSvg"); if(!svg || !CHART._geom) return null;
+  try{
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    var g = CHART._geom;
+    var vi = Math.floor((loc.x - g.padL) / g.slot);
+    var idx = g.off + Math.max(0, Math.min(g.n - 1, vi));
+    var price = g.mx - (loc.y - g.priceTop) / g.priceH * g.rng;
+    return {idx: idx, price: price, x: loc.x, y: loc.y};
+  }catch(e){ return null; }
+}
+function commitDrawing(d){
+  var key = drawKey();
+  if(!DRAWINGS[key]) DRAWINGS[key] = [];
+  DRAWINGS[key].push(d);
+  saveDrawings();
+}
+function eraseAt(pt){
+  var key = drawKey(), list = DRAWINGS[key] || [], g = CHART._geom; if(!g) return;
+  var tolP = g.rng * 0.03;
+  for(var i = list.length - 1; i >= 0; i--){
+    var d = list[i], hit = false;
+    if(d.type === "hline") hit = Math.abs(d.p - pt.price) <= tolP;
+    else if(d.type === "text") hit = d.i1 === pt.idx && Math.abs(d.p1 - pt.price) <= tolP * 2;
+    else {
+      var iMin = Math.min(d.i1, d.i2 || d.i1) - 1, iMax = Math.max(d.i1, d.i2 || d.i1) + 1;
+      var pMin = Math.min(d.p1, d.p2 !== undefined ? d.p2 : d.p1) - tolP, pMax = Math.max(d.p1, d.p2 !== undefined ? d.p2 : d.p1) + tolP;
+      hit = pt.idx >= iMin && pt.idx <= iMax && pt.price >= pMin && pt.price <= pMax;
+    }
+    if(hit){ list.splice(i, 1); saveDrawings(); renderAssetDetail(); toast("Gambar terhapus."); return; }
+  }
+  toast("Tidak ada gambar di titik itu.");
+}
+if(assetDetailEl){
+  assetDetailEl.addEventListener("click", function(ev){
+    var q = function(sel){ return ev.target.closest ? ev.target.closest(sel) : null; };
+    var el;
+    if(el = q("[data-cmode]")){ CHART.mode = el.getAttribute("data-cmode"); CHART.hover = -1; saveUI(); syncHash(); renderAssetDetail(); return; }
+    if(el = q("[data-ctf]")){ if(CHART.tf !== el.getAttribute("data-ctf")){ CHART.tf = el.getAttribute("data-ctf"); CHART.hover = -1; CHART.candles = []; stopReplay(); saveUI(); syncHash(); fetchChartKlines(); } return; }
+    if(el = q("[data-ctool]")){ CHART.tool = el.getAttribute("data-ctool"); CHART.drawTmp = null; renderAssetDetail(); return; }
+    if(el = q("[data-cretry]")){ fetchChartKlines(); return; }
+    if(el = q("[data-indtoggle]")){ CHART.showInd = !CHART.showInd; renderAssetDetail(); return; }
+    if(el = q("[data-dhide]")){ CHART.hideDraw = !CHART.hideDraw; saveUI(); renderAssetDetail(); return; }
+    if(el = q("[data-dlock]")){ CHART.lockDraw = !CHART.lockDraw; saveUI(); renderAssetDetail(); toast(CHART.lockDraw ? "Gambar dikunci — tidak bisa digambar/dihapus." : "Kunci gambar dibuka."); return; }
+    if(el = q("[data-dclear]")){
+      if(CHART.lockDraw){ toast("Gambar terkunci — buka kunci dulu untuk menghapus."); return; }
+      var key = drawKey();
+      if(DRAWINGS[key] && DRAWINGS[key].length){ DRAWINGS[key] = []; saveDrawings(); renderAssetDetail(); toast("Semua gambar pada " + SEL_ASSET + " " + chartTfDef().label + " dihapus."); }
+      else toast("Tidak ada gambar pada simbol/timeframe ini.");
+      return;
+    }
+    if(el = q("[data-recsym]")){ el.blur(); selectAsset(el.getAttribute("data-recsym")); return; }
+    if(el = q("[data-clayout]")){ CHART.layout = parseInt(el.getAttribute("data-clayout"), 10) || 1; saveUI(); fetchPanelKlines(); renderAssetDetail(); return; }
+    if(el = q("[data-replay]")){ if(CHART.replay.on) stopReplay(); else startReplay(); renderAssetDetail(); return; }
+    if(el = q("[data-rplay]")){ replayPlayPause(); return; }
+    if(el = q("[data-rstep]")){ var st = parseInt(el.getAttribute("data-rstep"), 10); CHART.replay.idx = Math.max(2, Math.min(CHART.candles.length, CHART.replay.idx + st)); CHART.hover = CHART.replay.idx - 1; renderAssetDetail(); return; }
+    if(el = q("[data-rexit]")){ stopReplay(); renderAssetDetail(); return; }
+    if(el = q("[data-full]")){
+      var box = document.getElementById("chartBox");
+      if(box && box.requestFullscreen){ box.requestFullscreen().catch(function(){ toast("Layar penuh tidak diizinkan di tampilan ini."); }); }
+      else toast("Layar penuh tidak didukung di browser ini.");
+      return;
+    }
+    if(el = q("[data-png]")){ exportChartPNG(); return; }
+    if(el = q("[data-csv]")){ exportCandleCSV(); return; }
+    if(el = q("[data-aadd]")){
+      var cond = ($("alCond") || {}).value || "cross_up";
+      var price = parseFloat(($("alPrice") || {}).value) || 0;
+      var once = !!($("alOnce") || {}).checked;
+      if(price <= 0){ toast("Isi harga target alert yang valid."); return; }
+      ALERTS.push({id: Date.now(), sym: SEL_ASSET, cond: cond, price: price, once: once, hit: false, hitAt: ""});
+      ALERT_DRAFT = null;
+      saveUI(); renderAssetDetail();
+      toast("Alert " + SEL_ASSET + "/USDT dibuat: " + cond + " $" + fmtPrice(price) + (once ? " (sekali saja)" : "") + ".");
+      return;
+    }
+    if(el = q("[data-adel]")){
+      var aid = parseInt(el.getAttribute("data-adel"), 10);
+      ALERTS = ALERTS.filter(function(a){ return a.id !== aid; });
+      saveUI(); renderAssetDetail(); return;
+    }
+    if(el = q("[data-anotif]")){
+      if(typeof Notification === "undefined"){ toast("Browser ini tidak mendukung Notification API."); return; }
+      if(Notification.permission === "granted"){ toast("Notifikasi browser sudah aktif untuk alert harga."); return; }
+      Notification.requestPermission().then(function(p){ toast(p === "granted" ? "Notifikasi browser aktif — alert akan muncul juga sebagai notifikasi sistem." : "Izin notifikasi tidak diberikan — alert tetap tampil di dalam aplikasi."); renderAssetDetail(); }).catch(function(){ toast("Permintaan izin notifikasi gagal di tampilan ini."); });
+      return;
+    }
+    if(el = q("[data-lsave]")){
+      var nm = (($("layoutName") || {}).value || "").trim();
+      if(!nm){ toast("Isi nama layout dulu."); return; }
+      LAYOUTS[nm] = {mode: CHART.mode, tf: CHART.tf, ind: JSON.parse(JSON.stringify(CHART.ind)), compare: CHART.compare, layout: CHART.layout};
+      LAYOUT_DRAFT = "";
+      saveUI(); renderAssetDetail();
+      toast("Layout '" + nm + "' tersimpan di browser ini.");
+      return;
+    }
+    if(el = q("[data-lload]")){
+      var sel = ($("layoutSel") || {}).value;
+      if(!sel){ toast("Pilih layout dari daftar dulu."); return; }
+      applyLayout(sel); return;
+    }
+    if(el = q("[data-ldel]")){
+      var sel2 = ($("layoutSel") || {}).value;
+      if(!sel2 || !LAYOUTS[sel2]){ toast("Pilih layout yang akan dihapus."); return; }
+      delete LAYOUTS[sel2]; saveUI(); renderAssetDetail();
+      toast("Layout '" + sel2 + "' dihapus.");
+      return;
+    }
+  });
+  assetDetailEl.addEventListener("change", function(ev){
+    var tg = ev.target;
+    if(tg.id === "symSearch"){
+      var v = (tg.value || "").trim().toUpperCase().replace("/USDT", "");
+      var match = ASSET_DEFS.filter(function(a){ return a.sym === v || a.name.toUpperCase() === v; })[0];
+      tg.blur();
+      if(match) selectAsset(match.sym); else if(v) toast("Simbol '" + v + "' tidak ada dalam daftar 8 aset QBit.");
+      return;
+    }
+    if(tg.id === "cmpSel"){ CHART.compare = tg.value || ""; saveUI(); CHART.cmpCandles = []; fetchCompareKlines(); renderAssetDetail(); return; }
+    if(tg.id === "rSpeed"){ CHART.replay.speed = parseFloat(tg.value) || 1; if(CHART.replay.playing){ replayPlayPause(); replayPlayPause(); } return; }
+    if(tg.getAttribute && tg.getAttribute("data-panelsym") !== null){
+      var pi = parseInt(tg.getAttribute("data-panelsym"), 10);
+      if(CHART.panels[pi]){ CHART.panels[pi] = {sym: tg.value, candles: [], src: "", err: ""}; saveUI(); fetchPanelKlines(); renderAssetDetail(); }
+      return;
+    }
+    if(tg.getAttribute && tg.getAttribute("data-ind")){
+      var key = tg.getAttribute("data-ind");
+      if(CHART.ind[key]){ CHART.ind[key].on = tg.checked; saveUI(); renderAssetDetail(); }
+      return;
+    }
+    if(tg.getAttribute && tg.getAttribute("data-indnum")){
+      var parts = tg.getAttribute("data-indnum").split(":");
+      var st2 = CHART.ind[parts[0]];
+      if(st2){ var nv = parseFloat(tg.value); if(isFinite(nv) && nv > 0) st2[parts[1]] = nv; saveUI(); renderAssetDetail(); }
+      return;
+    }
+  });
+  assetDetailEl.addEventListener("input", function(ev){
+    var tg = ev.target;
+    if(tg.id === "drawTextVal"){ CHART.drawText = tg.value; return; }
+    if(tg.id === "alPrice"){ ALERT_DRAFT = tg.value; return; }
+    if(tg.id === "layoutName"){ LAYOUT_DRAFT = tg.value; return; }
+  });
+  function updateCrosshair(){
+    var g = CHART._geom; if(!g) return;
+    var cross = document.getElementById("chCross"); if(!cross) return;
+    var vi = CHART.hover - g.off;
+    if(vi < 0 || vi >= g.n){ cross.style.display = "none"; return; }
+    var cx = g.padL + g.slot * vi + g.slot / 2;
+    var line = document.getElementById("chCrossLine"), dot = document.getElementById("chCrossDot");
+    if(line){ line.setAttribute("x1", cx); line.setAttribute("x2", cx); }
+    if(dot){ dot.setAttribute("cx", cx); dot.setAttribute("cy", g.closesY[vi]); }
+    cross.style.display = "block";
+  }
+  function hoverUpdate(ev){
+    var cell = ev.target.closest ? ev.target.closest("[data-ci]") : null;
+    if(!cell) return;
+    var idx = parseInt(cell.getAttribute("data-ci"), 10);
+    if(isNaN(idx)) return;
+    if(idx !== CHART.hover){ CHART.hover = idx; var ro = $("chartReadout"); if(ro) ro.innerHTML = chartReadoutHTML(); }
+    updateCrosshair();
+  }
+  var drawing = false;
+  assetDetailEl.addEventListener("pointermove", function(ev){
+    if(CHART.tool === "cursor"){ hoverUpdate(ev); return; }
+    if(!drawing || !CHART.drawTmp) return;
+    var pt = svgPoint(ev); if(!pt) return;
+    CHART.drawTmp.i2 = pt.idx; CHART.drawTmp.p2 = Math.max(0, pt.price);
+    renderAssetDetail();
+  });
+  assetDetailEl.addEventListener("pointerdown", function(ev){
+    if(CHART.tool === "cursor"){ hoverUpdate(ev); return; }
+    var svg = document.getElementById("candleSvg");
+    if(!svg || !(ev.target === svg || svg.contains(ev.target))) return;
+    var pt = svgPoint(ev); if(!pt) return;
+    if(CHART.tool === "erase"){ if(CHART.lockDraw){ toast("Gambar terkunci."); return; } eraseAt(pt); return; }
+    if(CHART.lockDraw){ toast("Gambar terkunci — buka kunci untuk menggambar."); return; }
+    if(CHART.tool === "hline"){ commitDrawing({type: "hline", p: Math.max(0, pt.price)}); renderAssetDetail(); toast("Garis horizontal ditambahkan pada " + SEL_ASSET + " " + chartTfDef().label + "."); return; }
+    if(CHART.tool === "text"){
+      var txt = (CHART.drawText || "").trim();
+      if(!txt){ toast("Isi teks pada kolom 'Isi teks gambar' dulu, lalu tap grafik."); return; }
+      commitDrawing({type: "text", i1: pt.idx, p1: Math.max(0, pt.price), text: txt});
+      renderAssetDetail(); return;
+    }
+    drawing = true;
+    CHART.drawTmp = {type: CHART.tool, i1: pt.idx, p1: Math.max(0, pt.price), i2: pt.idx, p2: Math.max(0, pt.price)};
+    renderAssetDetail();
+  });
+  assetDetailEl.addEventListener("pointerup", function(){
+    if(!drawing) return;
+    drawing = false;
+    var d = CHART.drawTmp; CHART.drawTmp = null;
+    if(d && (d.i2 !== d.i1 || Math.abs(d.p2 - d.p1) > 0)){
+      if(d.i2 < d.i1 && (d.type === "trend" || d.type === "fib" || d.type === "measure")){ var ti = d.i1; d.i1 = d.i2; d.i2 = ti; var tp2 = d.p1; d.p1 = d.p2; d.p2 = tp2; }
+      commitDrawing(d);
+    }
+    renderAssetDetail();
+  });
 }
 /* Ketuk baris tabel aset -> pilih aset; ketuk bintang -> favorit */
 var assetBodyEl = $("assetBody");
@@ -2638,16 +3954,46 @@ function currentTabIsOther(){
   sec.appendChild(det);
 })();
 
-/* ===== Loop UI v2.2 ===== */
+/* ===== Screener Market: urutan, filter, preset ===== */
+(function(){
+  var ss = $("scrSort"), sf = $("scrFilter");
+  if(ss){ ss.value = SCR.sort; ss.addEventListener("change", function(){ SCR.sort = ss.value; saveUI(); renderAssets(); }); }
+  if(sf){ sf.value = SCR.filter; sf.addEventListener("change", function(){ SCR.filter = sf.value; saveUI(); renderAssets(); }); }
+  var presets = {gainers: ["chgDesc", "all"], losers: ["chgAsc", "all"], volume: ["volDesc", "all"], rsiHigh: ["rsiDesc", "all"], rsiLow: ["rsiAsc", "all"], reset: ["default", "all"]};
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = presets[b.getAttribute("data-preset")]; if(!p) return;
+      SCR.sort = p[0]; SCR.filter = p[1];
+      if(ss) ss.value = SCR.sort; if(sf) sf.value = SCR.filter;
+      saveUI(); renderAssets();
+    });
+  });
+})();
+
+/* ===== Loop UI v2.2 + grafik v3.0 ===== */
 setInterval(function(){
   renderStrip();
+  renderHeatmap();
+  checkAlerts();
+  if(OVERVIEW.sym !== SEL_ASSET && !OVERVIEW.loading) fetchOverview(SEL_ASSET);
+  /* Penyegaran grafik candle: ganti aset/timeframe -> muat; data >30 dtk -> muat ulang;
+     gagal tanpa candle -> coba lagi paling cepat tiap 30 dtk. Candle lama tetap tampil saat memuat ulang. */
+  if(!CHART.loading){
+    var nowMs = Date.now(), lastTry = CHART.lastTry || 0;
+    if(CHART.sym !== SEL_ASSET) fetchChartKlines();
+    else if(CHART.candles.length && nowMs - CHART.fetchedAt > 30000) fetchChartKlines();
+    else if(!CHART.candles.length && CHART.error && nowMs - lastTry > 30000) fetchChartKlines();
+    else if(!CHART.candles.length && !CHART.error && nowMs - lastTry > 5000) fetchChartKlines();
+  }
   renderAssetDetail();
   renderBuySell();
   markSelectedRow();
   applyDataLabels();
   renderMobar();
 }, 1200);
-renderStrip(); renderAssetDetail(); renderBuySell(); applyDataLabels(); renderMobar(); updateBottomNav("trading");
+fetchChartKlines();
+fetchOverview(SEL_ASSET);
+renderStrip(); renderHeatmap(); renderAssetDetail(); renderBuySell(); applyDataLabels(); renderMobar(); updateBottomNav("trading");
 </script>
 
 </body>

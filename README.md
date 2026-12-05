@@ -2,7 +2,7 @@
 
 Aplikasi web paper trading dan analisis chart berbahasa Indonesia dengan **data pasar bursa asli**. QBit adalah nama baru aplikasi yang sebelumnya bernama TradingBot.
 
-Versi aplikasi: **3.0** — diperbarui 5 Desember 2026.
+Versi aplikasi: **3.1** — diperbarui 5 Desember 2026.
 
 ## Akses
 
@@ -18,6 +18,10 @@ Versi aplikasi: **3.0** — diperbarui 5 Desember 2026.
 - **Alternative.me** — Fear & Greed Index.
 
 Status LIVE/STALE, sumber aktif, waktu pembaruan WIB, dan umur data ditampilkan. Data lebih tua dari 15 detik memblokir sinyal baru; harga tidak diganti angka acak.
+
+## Logo
+
+Logo resmi QBit adalah opsi B pilihan Charlie: huruf Q cincin orbit kuantum garis tipis biru-cyan dengan satu titik cahaya cyan dan ekor diagonal di atas latar navy — futuristik, simple, dan elegan. Logo dipakai di header, favicon, dan panduan aplikasi.
 
 ## Fitur chart v3.0
 

@@ -3,154 +3,301 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>TradingBot — Paper Trading dengan Harga Bursa Asli (LIVE)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>TradingBot v2.2 — Paper Trading dengan Harga Bursa Asli (LIVE)</title>
 <style>
 :root{
-  --bg:#f4f1e8; --bg2:#ece7d8; --panel:#fffdf6; --panel2:#f7f3e7;
-  --ink:#14273c; --ink2:#43536a; --line:#d8d0ba; --line2:#c6bb9c;
-  --navy:#16324f; --navy2:#0e2438; --gold:#f5b921; --gold-d:#b97f06;
-  --green:#1d7a4f; --green-bg:#e2f2e7; --red:#b3372e; --red-bg:#f9e6e2;
-  --amber:#9a6a00; --amber-bg:#fdf0cd; --teal:#0f6f6a;
+  --bg:#f2f5f9; --bg2:#e8edf4; --panel:#ffffff; --panel2:#f6f8fb;
+  --ink:#0a2540; --ink2:#5b6b80; --line:#e2e8f2; --line2:#c7d2e0;
+  --blue:#0066e5; --blue-d:#004fae; --blue-bg:#e7f0fd;
+  --green:#0e9f5d; --green-d:#0b7a47; --green-bg:#e4f5ec;
+  --red:#e5484d; --red-d:#c62f35; --red-bg:#fdecec;
+  --amber:#9a6a00; --amber-bg:#fdf3d3; --teal:#0066e5;
+  --gold:#f5b921;
   --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Consolas,monospace;
-  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --sans:"Plus Jakarta Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
   --serif:Georgia,"Times New Roman",serif;
-  --r:10px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0b1521; --bg2:#0e1c2d; --panel:#122539; --panel2:#0f2033;
-    --ink:#f2ecdc; --ink2:#a9b6c6; --line:#24405c; --line2:#33587c;
-    --navy:#f5b921; --gold-d:#f5b921; --green:#4cc38a; --green-bg:#123527;
-    --red:#ff8a7a; --red-bg:#3d1d18; --amber:#f5c04e; --amber-bg:#3a2f10; --teal:#4cc9c0;
-  }
+  --r:12px;
+  --shadow:0 1px 3px rgba(10,37,64,.06),0 4px 14px rgba(10,37,64,.04);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
-button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.75rem}
 button{font-family:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
-a{color:var(--teal)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 14px 48px}
-.topbar{background:var(--navy2);color:#f7f2e2;border-bottom:4px solid var(--gold)}
-@media (prefers-color-scheme: dark){.topbar{background:#081220}}
-.topbar-in{max-width:1240px;margin:0 auto;padding:14px 14px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+a{color:var(--blue)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px 56px}
+/* ===== Header ===== */
+.topbar{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60;box-shadow:0 1px 8px rgba(10,37,64,.05)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.mark{width:44px;height:44px;flex:0 0 44px;border:2px solid var(--gold);border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;color:var(--gold);font-size:19px;background:rgba(245,185,33,.08)}
-.brand h1{margin:0;font-size:21px;letter-spacing:.2px;line-height:1.15}
-.brand p{margin:2px 0 0;font-size:12.5px;color:#c9d4e2}
-.sim-badge{background:var(--gold);color:#231a00;font-weight:800;font-size:12px;letter-spacing:1.2px;padding:5px 10px;border-radius:6px;text-transform:uppercase}
-.live-badge{background:#1d7a4f;color:#eafff3;font-weight:800;font-size:12px;letter-spacing:1.2px;padding:5px 10px;border-radius:6px;text-transform:uppercase}
-.topstats{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:13px}
-.topstats b{display:block;font-size:16px;color:#fff}
-.topstats span{color:#9fb2c7;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px;background:var(--blue);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);letter-spacing:.5px}
+.brand h1{margin:0;font-size:20px;letter-spacing:.1px;line-height:1.15;color:var(--ink);font-weight:800}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--ink2)}
+.sim-badge{background:var(--amber-bg);color:var(--amber);border:1px solid #ecd28a;font-weight:800;font-size:11px;letter-spacing:.8px;padding:4px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.live-badge{background:var(--green-bg);color:var(--green-d);border:1px solid #a9dfc2;font-weight:800;font-size:11px;letter-spacing:.8px;padding:4px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.topstats{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--mono);font-size:13px}
+.topstats b{display:block;font-size:15.5px;color:var(--ink);font-weight:700}
+.topstats span{color:var(--ink2);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;font-family:var(--sans);font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}
 .pill .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
-.pill.run{color:#57d99a;border-color:#2c6b4c;background:rgba(29,122,79,.18)}
-.pill.pause{color:#f5c04e;border-color:#7a5d14;background:rgba(245,185,33,.14)}
-.pill.stop{color:#c9d4e2;border-color:#48607c;background:rgba(120,140,165,.15)}
-.pill.kill{color:#ff8a7a;border-color:#8a3a32;background:rgba(179,55,46,.22)}
+.pill.run{color:var(--green-d);border-color:#a9dfc2;background:var(--green-bg)}
+.pill.pause{color:var(--amber);border-color:#ecd28a;background:var(--amber-bg)}
+.pill.stop{color:var(--ink2);border-color:var(--line2);background:var(--panel2)}
+.pill.kill{color:var(--red-d);border-color:#f3b8ba;background:var(--red-bg)}
 /* ===== Live data bar ===== */
-.livebar{background:var(--panel);border:1.5px solid var(--green);border-radius:var(--r);margin-top:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13.5px}
+.livebar{background:var(--panel);border:1px solid var(--green);border-radius:var(--r);margin-top:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13.5px;box-shadow:var(--shadow)}
 .livebar .dotlive{width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}
 .livebar.stale{border-color:var(--red);background:var(--red-bg)}
-.livebar.connecting{border-color:var(--amber);background:var(--amber-bg)}
-.livebar b{letter-spacing:.4px}
+.livebar.connecting{border-color:#ecd28a;background:var(--amber-bg)}
+.livebar b{letter-spacing:.3px}
 .livebar .mono{font-size:12.5px}
 .stalebanner{margin-top:10px;background:var(--red);color:#fff;border-radius:var(--r);padding:11px 14px;font-size:14px;font-weight:700}
-.disclaimer{margin:14px 0 0;background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:var(--r);padding:12px 14px;font-size:13.5px}
+.disclaimer{margin:14px 0 0;background:var(--amber-bg);border:1px solid #ecd28a;border-radius:var(--r);padding:12px 14px;font-size:13.5px}
 .disclaimer strong{color:var(--amber);text-transform:uppercase;letter-spacing:.5px}
 .disclaimer p{margin:4px 0 0}
-.controls{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{border:1.5px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
-.btn:hover{border-color:var(--gold-d)}
+/* ===== Controls ===== */
+.controls{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:var(--shadow)}
+.btn{border:1.5px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 14px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:2.75rem}
+.btn:hover{border-color:var(--blue);color:var(--blue-d)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff8ec}
-@media (prefers-color-scheme: dark){.btn.primary{background:var(--gold);border-color:var(--gold);color:#231a00}}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d);color:#fff}
 .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
-.btn.gold{background:var(--gold);border-color:var(--gold-d);color:#231a00}
-.btn.small{padding:5px 10px;font-size:13px;min-height:2rem}
+.btn.danger:hover{background:var(--red-d);color:#fff}
+.btn.gold{background:var(--blue-bg);border-color:#b9d2f7;color:var(--blue-d)}
+.btn.small{padding:5px 10px;font-size:13px;min-height:2.4rem}
 .controls .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
-.controls label{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
-select,input[type="text"],input[type="number"],input[type="search"]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line2);border-radius:8px;padding:7px 10px}
-input[type="checkbox"]{width:20px;height:20px;accent-color:var(--navy)}
-@media (prefers-color-scheme: dark){input[type="checkbox"]{accent-color:var(--gold)}}
-.tabs{margin-top:14px;display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line2)}
-.tabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--ink2);font-size:15px;font-weight:700;padding:10px 14px;border-radius:8px 8px 0 0}
-.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold);background:var(--panel)}
-.tabs button .cnt{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:5px}
+.controls label{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;font-weight:600}
+select,input[type="text"],input[type="number"],input[type="search"]{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line2);border-radius:9px;padding:7px 10px}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--blue)}
+/* ===== Tabs (desktop) ===== */
+.tabs{margin-top:14px;display:flex;gap:4px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px;box-shadow:var(--shadow)}
+.tabs button{background:none;border:none;color:var(--ink2);font-size:14.5px;font-weight:700;padding:9px 14px;border-radius:8px;min-height:2.75rem}
+.tabs button:hover{color:var(--blue-d);background:var(--panel2)}
+.tabs button[aria-selected="true"]{color:#fff;background:var(--blue)}
+.tabs button .cnt{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:5px;color:var(--ink)}
+.tabs button[aria-selected="true"] .cnt{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
 .tabpage{display:none;padding-top:16px}
 .tabpage.active{display:block}
+/* ===== Layout & panels ===== */
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
 @media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.panel h2{margin:0 0 4px;font-size:17px}
-.panel h3{margin:14px 0 6px;font-size:14.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--ink)}
+.panel h3{margin:14px 0 6px;font-size:14.5px;font-weight:800}
 .panel .sub{color:var(--ink2);font-size:13px;margin:0 0 10px}
 .kpi{font-family:var(--mono)}
 .kpi .v{font-size:24px;font-weight:700;line-height:1.1}
-.kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink2)}
-.pos{color:var(--green)} .neg{color:var(--red)}
+.kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink2);font-family:var(--sans);font-weight:700}
+.pos{color:var(--green-d)} .neg{color:var(--red-d)}
+/* ===== Tables ===== */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);padding:7px 8px;border-bottom:2px solid var(--line2);white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap;font-weight:800}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:var(--panel2)}
 td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .tblwrap{overflow-x:auto}
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);white-space:nowrap}
-.tag.long{color:var(--green);border-color:var(--green)} .tag.short{color:var(--red);border-color:var(--red)}
-.tag.ok{color:var(--green);background:var(--green-bg)} .tag.warn{color:var(--amber);background:var(--amber-bg)} .tag.bad{color:var(--red);background:var(--red-bg)}
+.tag.long{color:var(--green-d);border-color:#a9dfc2;background:var(--green-bg)} .tag.short{color:var(--red-d);border-color:#f3b8ba;background:var(--red-bg)}
+.tag.ok{color:var(--green-d);background:var(--green-bg);border-color:#a9dfc2} .tag.warn{color:var(--amber);background:var(--amber-bg);border-color:#ecd28a} .tag.bad{color:var(--red-d);background:var(--red-bg);border-color:#f3b8ba}
 .tag.live{color:#fff;background:var(--green);border-color:var(--green)}
 .mono{font-family:var(--mono)} .small{font-size:12.5px} .muted{color:var(--ink2)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .toolbar .sp{flex:1}
 .progress{height:9px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
-.progress>i{display:block;height:100%;background:var(--gold)}
+.progress>i{display:block;height:100%;background:var(--blue)}
 .switchrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .switchrow:last-child{border-bottom:none}
 .switchrow .grow{flex:1;min-width:0}
 .switchrow label{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}
-input[type="range"]{accent-color:var(--gold-d)}
+input[type="range"]{accent-color:var(--blue)}
 .field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
 .field span{color:var(--ink2);font-weight:500;font-size:12px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.notice{background:var(--amber-bg);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:13.5px;margin:10px 0}
-.okbox{background:var(--green-bg);border:1px solid var(--green);border-radius:8px;padding:10px 12px;font-size:13.5px;margin:10px 0}
-.logbox{font-family:var(--mono);font-size:12px;background:var(--navy2);color:#d7e2ee;border-radius:8px;padding:10px 12px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-@media (prefers-color-scheme: dark){.logbox{background:#060f1a}}
+.notice{background:var(--amber-bg);border:1px solid #ecd28a;border-radius:9px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.okbox{background:var(--green-bg);border:1px solid #a9dfc2;border-radius:9px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.logbox{font-family:var(--mono);font-size:12px;background:#0a2540;color:#d7e2ee;border-radius:9px;padding:10px 12px;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .logbox .lt{color:#8fa5bd}
 .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 @media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
-.step{border:1.5px solid var(--line2);border-radius:8px;padding:9px 10px;font-size:12.5px;background:var(--panel2)}
+.step{border:1.5px solid var(--line2);border-radius:9px;padding:9px 10px;font-size:12.5px;background:var(--panel2)}
 .step b{display:block;font-size:13px}
-.step.pass{border-color:var(--green)} .step.fail{border-color:var(--red);background:var(--red-bg)} .step.idle{opacity:.75}
+.step.pass{border-color:var(--green);background:var(--green-bg)} .step.fail{border-color:var(--red);background:var(--red-bg)} .step.idle{opacity:.8}
 svg.chart{width:100%;height:auto;display:block}
-details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+details{border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:8px 0;background:var(--panel)}
 summary{cursor:pointer;font-weight:700;padding:4px 0}
-footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-size:12.5px;color:var(--ink2)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:var(--navy2);color:#fff8ec;border:1.5px solid var(--gold);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+footer{margin-top:28px;border-top:2px solid var(--line);padding-top:14px;font-size:12.5px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:#0a2540;color:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== Market strip (Beranda) ===== */
+.strip-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.strip-head h2{margin:0}
+.mktstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-family:var(--sans);text-align:left;min-height:52px}
+.chip:hover{border-color:var(--blue)}
+.chip .cs{font-weight:800;font-size:14px}
+.chip .cp{font-family:var(--mono);font-size:13px;display:block}
+.chip .cc{font-family:var(--mono);font-size:12px;font-weight:700}
+.coin{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;background:var(--cc,#0066e5);vertical-align:middle;margin-right:9px;font-family:var(--sans)}
+.coin.lg{width:46px;height:46px;flex-basis:46px;font-size:19px}
+.favbtn{background:none;border:none;font-size:19px;line-height:1;color:#b6c2d2;padding:4px;min-height:34px;min-width:34px;border-radius:8px}
+.favbtn.on{color:#e8a100}
+.favbtn:hover{color:#e8a100;background:var(--panel2)}
+/* ===== Panel Beli/Jual paper ===== */
+.bsgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.bsgrid{grid-template-columns:1fr}}
+.bs{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.bs-head{padding:10px 14px;font-weight:800;font-size:15px;color:#fff}
+.bs-buy .bs-head{background:var(--green)} .bs-sell .bs-head{background:var(--red)}
+.bs-body{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.bs-bal{font-size:13px;color:var(--ink2)}
+.bs-bal strong{color:var(--ink);font-family:var(--mono)}
+.pctrow{display:flex;gap:6px}
+.pctrow button{flex:1;background:var(--panel2);border:1.5px solid var(--line2);border-radius:8px;font-weight:700;font-size:13px;min-height:40px;color:var(--ink)}
+.pctrow button:hover{border-color:var(--blue);color:var(--blue-d)}
+.bs-est{font-family:var(--mono);font-size:13px;background:var(--panel2);border:1px dashed var(--line2);border-radius:8px;padding:8px 10px}
+.btn.buynow{background:var(--green);border-color:var(--green);color:#fff;min-height:48px;font-size:15px}
+.btn.buynow:hover{background:var(--green-d);color:#fff}
+.btn.sellnow{background:var(--red);border-color:var(--red);color:#fff;min-height:48px;font-size:15px}
+.btn.sellnow:hover{background:var(--red-d);color:#fff}
+/* ===== Asset detail ===== */
+.adet{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:18px}
+@media(max-width:980px){.adet{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.adet{grid-template-columns:1fr}}
+.adet .big-price{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1.1;margin:4px 0}
+.adet .pair-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chgpill{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13.5px;padding:3px 10px;border-radius:999px}
+.chgpill.up{color:var(--green-d);background:var(--green-bg)} .chgpill.dn{color:var(--red-d);background:var(--red-bg)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.statgrid .sl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);font-weight:700}
+.statgrid .sv{font-family:var(--mono);font-weight:700;font-size:15px}
+.ob{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ob h3{margin:0;padding:9px 12px;font-size:13px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.ob-row{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-family:var(--mono);font-size:13.5px;border-bottom:1px solid var(--line)}
+.ob-row:last-child{border-bottom:none}
+.ob-row i{position:absolute;top:0;bottom:0;right:0;opacity:.55}
+.ob-row span,.ob-row b{position:relative;z-index:1}
+.ob-row.ask i{background:var(--red-bg)} .ob-row.bid i{background:var(--green-bg)}
+.ob-row .ob-l{font-family:var(--sans);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.ob-row.ask .ob-l,.ob-row.ask b{color:var(--red-d)} .ob-row.bid .ob-l,.ob-row.bid b{color:var(--green-d)}
+.ob-spread{display:flex;justify-content:space-between;padding:7px 12px;font-size:12.5px;color:var(--ink2);background:var(--panel2);border-bottom:1px solid var(--line);font-family:var(--mono)}
+tr.selrow{background:var(--blue-bg)!important}
+#assetBody tr{cursor:pointer}
+/* ===== Manual ===== */
 .manual{max-width:860px}
-.manual h2{font-family:var(--serif);font-size:24px;margin:26px 0 6px;border-bottom:2px solid var(--gold);padding-bottom:5px}
+.manual h2{font-size:23px;font-weight:800;margin:26px 0 6px;border-bottom:2px solid var(--blue);padding-bottom:5px;color:var(--ink)}
 .manual h2:first-of-type{margin-top:6px}
-.manual h3{font-size:16.5px;margin:18px 0 4px}
+.manual h3{font-size:16.5px;margin:18px 0 4px;font-weight:800}
 .manual p,.manual li{font-size:14.5px}
 .manual ul,.manual ol{padding-left:22px}
 .manual li{margin:3px 0}
 .manual code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;columns:2;column-gap:28px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;columns:2;column-gap:28px;box-shadow:var(--shadow)}
 @media(max-width:560px){.toc{columns:1}}
-.toc a{display:block;padding:5px 0;font-size:14px;text-decoration:none;font-weight:600}
+.toc a{display:block;padding:6px 0;font-size:14px;text-decoration:none;font-weight:700;color:var(--blue-d)}
 .toc a:hover{text-decoration:underline}
-.callout{border-left:5px solid var(--gold);background:var(--panel2);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.callout{border-left:5px solid var(--blue);background:var(--blue-bg);padding:10px 14px;margin:12px 0;border-radius:0 9px 9px 0}
 .callout.red{border-left-color:var(--red);background:var(--red-bg)}
 .callout.green{border-left-color:var(--green);background:var(--green-bg)}
 .kbd{font-family:var(--mono);font-size:12px;border:1.5px solid var(--line2);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:var(--panel)}
 .flash{transition:color .3s}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ctrl-more{border:1px dashed var(--line2);border-radius:9px;padding:4px 10px}
+.ctrl-more summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* ===== Bottom nav & sheet & mobile action bar (HP) ===== */
+.bottomnav{display:none}
+.sheet-wrap{display:none}
+.mobar{display:none}
+/* ================= MOBILE ================= */
+@media(max-width:820px){
+  body{font-size:15px}
+  input,select,textarea,button,summary,label{scroll-margin-bottom:calc(245px + env(safe-area-inset-bottom));scroll-margin-top:180px}
+  .panel,.manual h2{scroll-margin-top:180px}
+  .wrap{padding:0 12px calc(150px + env(safe-area-inset-bottom))}
+  .topbar-in{padding:8px 12px;gap:6px 12px}
+  .brand{gap:9px}
+  .mark{width:38px;height:38px;flex-basis:38px;font-size:15px;border-radius:9px}
+  .brand h1{font-size:16.5px}
+  .brand h1 .sim-badge,.brand h1 .live-badge{font-size:9.5px;padding:3px 7px}
+  .brand p{display:none}
+  .topstats{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .topstats b{font-size:14.5px}
+  .tabs{display:none}
+  .tabpage{padding-top:12px}
+  .panel{padding:13px 13px;border-radius:11px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+  .controls .sep{display:none}
+  .controls .btn{width:100%;min-height:48px}
+  .controls label{grid-column:span 2;display:flex;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-height:44px}
+  .controls .ctrl-more{grid-column:span 2}
+  .controls .ctrl-more label{display:flex;margin-top:8px}
+  .controls label select{flex:1;max-width:60%}
+  .livebar{font-size:12.5px;gap:4px 12px}
+  .kpi .v{font-size:20px}
+  #kpiRow{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .formgrid{grid-template-columns:1fr 1fr}
+  /* Tabel umum -> kartu */
+  .tblwrap{overflow-x:visible}
+  .tabpage table.cardtable thead{display:none}
+  .tabpage table.cardtable,.tabpage table.cardtable tbody,.tabpage table.cardtable tr,.tabpage table.cardtable td{display:block;width:100%}
+  .tabpage table.cardtable tr{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .tabpage table.cardtable td{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed var(--line);padding:7px 0;text-align:right;white-space:normal;word-break:break-word}
+  .tabpage table.cardtable td:last-child{border-bottom:none}
+  .tabpage table.cardtable td::before{content:attr(data-label);font-family:var(--sans);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2);text-align:left;flex:0 0 auto}
+  .tabpage table.cardtable td.num{text-align:right}
+  /* Tabel aset -> daftar ringkas yang bisa diketuk */
+  #page-assets .tblwrap{overflow-x:hidden}
+  #page-assets table{font-size:13px}
+  #page-assets th:nth-child(5),#page-assets td:nth-child(5),
+  #page-assets th:nth-child(6),#page-assets td:nth-child(6),
+  #page-assets th:nth-child(8),#page-assets td:nth-child(8),
+  #page-assets th:nth-child(9),#page-assets td:nth-child(9),
+  #page-assets th:nth-child(10),#page-assets td:nth-child(10),
+  #page-assets th:nth-child(11),#page-assets td:nth-child(11),
+  #page-assets th:nth-child(12),#page-assets td:nth-child(12){display:none}
+  #page-assets th:nth-child(1),#page-assets td:nth-child(1){width:42px;padding-left:2px;padding-right:0}
+  #page-assets td{padding:11px 5px}
+  #page-assets td svg{width:62px;height:22px}
+  #page-assets .coin{width:30px;height:30px;flex-basis:30px;font-size:12.5px;margin-right:6px}
+  .adet .big-price{font-size:27px}
+  .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  /* Bilah aksi cepat */
+  .mobar{display:flex;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 6px 22px rgba(10,37,64,.16)}
+  .mobar .btn{flex:1;min-height:48px;font-size:14.5px}
+  .mobar.hide{display:none}
+  /* Navigasi bawah */
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(10,37,64,.08)}
+  .bottomnav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink2);padding:6px 2px;min-height:52px;border-radius:9px}
+  .bottomnav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .bottomnav button.on{color:var(--blue)}
+  .bottomnav button.on svg{stroke:var(--blue)}
+  /* Bottom sheet "Lainnya" */
+  .sheet-wrap{display:none;position:fixed;inset:0;z-index:85}
+  .sheet-wrap.open{display:block}
+  .sheet-wrap .scrim{position:absolute;inset:0;background:rgba(10,37,64,.45)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));max-height:78vh;overflow:auto;animation:sheetup .22s ease}
+  @keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet .grab{width:44px;height:5px;border-radius:99px;background:var(--line2);margin:2px auto 12px}
+  .sheet h2{margin:0 0 8px;font-size:16px}
+  .sheet button.sitem{display:flex;align-items:center;gap:12px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 14px;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px;min-height:52px;text-align:left}
+  .sheet button.sitem svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 22px}
+  .sheet button.sitem .cnt{margin-left:auto;font-family:var(--mono);font-size:11.5px;background:var(--bg2);border-radius:999px;padding:2px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .sheet,.sheet-wrap .scrim,.toast{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -161,7 +308,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
       <div class="mark" aria-hidden="true">TB</div>
       <div>
         <h1>TradingBot <span class="live-badge">● Live Data</span> <span class="sim-badge">Paper Trading</span></h1>
-        <p>Control Room Paper Trading — Harga bursa ASLI dari exchange · Tanpa API key · Tanpa order sungguhan · v2.0 · 5 Des 2026</p>
+        <p>Control Room Paper Trading — Harga bursa ASLI dari exchange · Tanpa API key · Tanpa order sungguhan · v2.2 · by Quietlyhazy · 5 Des 2026</p>
       </div>
     </div>
     <div class="topstats" role="status" aria-label="Ringkasan akun paper trading">
@@ -222,18 +369,22 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Tab dashboard">
-    <button role="tab" aria-selected="true" data-tab="trading" id="tabbtn-trading">Trading</button>
-    <button role="tab" aria-selected="false" data-tab="sessions" id="tabbtn-sessions">Sessions<span class="cnt" id="cntSessions">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="assets" id="tabbtn-assets">Assets</button>
-    <button role="tab" aria-selected="false" data-tab="trades" id="tabbtn-trades">Trades<span class="cnt" id="cntTrades">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="strategies" id="tabbtn-strategies">Strategies</button>
-    <button role="tab" aria-selected="false" data-tab="signals" id="tabbtn-signals">Signals<span class="cnt" id="cntSignals">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="system" id="tabbtn-system">System</button>
-    <button role="tab" aria-selected="false" data-tab="panduan" id="tabbtn-panduan">📖 Panduan</button>
+    <button role="tab" aria-selected="true" data-tab="trading" id="tabbtn-trading">Beranda</button>
+    <button role="tab" aria-selected="false" data-tab="assets" id="tabbtn-assets">Market</button>
+    <button role="tab" aria-selected="false" data-tab="sessions" id="tabbtn-sessions">Bot<span class="cnt" id="cntSessions">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="strategies" id="tabbtn-strategies">Strategi</button>
+    <button role="tab" aria-selected="false" data-tab="signals" id="tabbtn-signals">Sinyal<span class="cnt" id="cntSignals">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="trades" id="tabbtn-trades">Riwayat<span class="cnt" id="cntTrades">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="system" id="tabbtn-system">Sistem</button>
+    <button role="tab" aria-selected="false" data-tab="panduan" id="tabbtn-panduan">Panduan</button>
   </nav>
 
   <!-- ================= TAB: TRADING ================= -->
   <section class="tabpage active" id="page-trading" role="tabpanel" aria-labelledby="tabbtn-trading">
+    <div class="panel" style="margin-bottom:14px">
+      <div class="strip-head"><h2>Pasar Sekilas — Harga Live</h2><span class="small muted">Ketuk satu koin untuk membuka detailnya di tab Market.</span></div>
+      <div class="mktstrip" id="mktStrip" aria-label="Strip harga pasar live"></div>
+    </div>
     <div class="grid g4" id="kpiRow">
       <div class="panel kpi"><div class="l">Ekuitas (mark harga live)</div><div class="v" id="kEquity">—</div><div class="small muted" id="kEquitySub">Modal awal $100.000</div></div>
       <div class="panel kpi"><div class="l">P&amp;L Terealisasi</div><div class="v" id="kPnl">—</div><div class="small muted" id="kPnlSub">dari 0 trade selesai</div></div>
@@ -244,7 +395,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
     <div class="grid g2" style="margin-top:14px">
       <div class="panel">
         <h2>Kurva Ekuitas vs Buy &amp; Hold</h2>
-        <p class="sub">Garis emas = ekuitas paper bot, dinilai ulang (mark-to-market) memakai harga live setiap siklus. Garis abu = buy &amp; hold BTC asli dengan modal sama, dihitung dari harga BTC live terhadap harga jangkar saat data live pertama diterima.</p>
+        <p class="sub">Garis biru = ekuitas paper bot, dinilai ulang (mark-to-market) memakai harga live setiap siklus. Garis abu = buy &amp; hold BTC asli dengan modal sama, dihitung dari harga BTC live terhadap harga jangkar saat data live pertama diterima.</p>
         <div id="equityChart"></div>
         <div class="grid g3" style="margin-top:10px">
           <div class="kpi"><div class="l">Return Bot</div><div class="v" style="font-size:18px" id="mRetBot">—</div></div>
@@ -337,16 +488,52 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
 
   <!-- ================= TAB: ASSETS ================= -->
   <section class="tabpage" id="page-assets" role="tabpanel" aria-labelledby="tabbtn-assets">
+    <div class="panel" style="margin-bottom:14px">
+      <h2>Detail Aset Terpilih</h2>
+      <div id="assetDetail"><p class="muted">Menghubungkan ke exchange…</p></div>
+    </div>
+    <div class="panel" style="margin-bottom:14px">
+      <h2>Panel Beli / Jual — Simulasi Paper</h2>
+      <p class="sub">Untuk aset terpilih <strong id="bsPair">BTC/USDT</strong>. Harga mengikuti bid/ask live. Tombol <strong>Beli</strong> membuka posisi paper LONG dan <strong>Jual</strong> membuka posisi paper SHORT pada harga yang tertera — posisi muncul di Beranda dan dapat ditutup dari tabel Posisi Terbuka atau terkena TP/SL bot. Ini simulasi: tidak ada order sungguhan ke exchange.</p>
+      <div class="bsgrid">
+        <div class="bs bs-buy">
+          <div class="bs-head">Beli · LONG</div>
+          <div class="bs-body">
+            <div class="bs-bal">Saldo kas paper tersedia: <strong id="bsBuyBal">—</strong></div>
+            <label class="field">Harga Beli ($) — mengikuti Ask live <input type="number" id="bsBuyPrice" step="any" min="0"></label>
+            <label class="field">Jumlah (USDT) <input type="number" id="bsBuyAmt" step="any" min="0" placeholder="mis. 1000"></label>
+            <div class="pctrow" role="group" aria-label="Persentase saldo untuk beli">
+              <button data-pct="25" data-side="buy">25%</button><button data-pct="50" data-side="buy">50%</button><button data-pct="75" data-side="buy">75%</button><button data-pct="100" data-side="buy">100%</button>
+            </div>
+            <div class="bs-est" id="bsBuyEst">Estimasi: —</div>
+            <button class="btn buynow" id="btnBuyPaper">Beli (Paper)</button>
+          </div>
+        </div>
+        <div class="bs bs-sell">
+          <div class="bs-head">Jual · SHORT</div>
+          <div class="bs-body">
+            <div class="bs-bal">Ekuitas paper tersedia: <strong id="bsSellBal">—</strong></div>
+            <label class="field">Harga Jual ($) — mengikuti Bid live <input type="number" id="bsSellPrice" step="any" min="0"></label>
+            <label class="field">Jumlah (USDT) <input type="number" id="bsSellAmt" step="any" min="0" placeholder="mis. 1000"></label>
+            <div class="pctrow" role="group" aria-label="Persentase ekuitas untuk jual">
+              <button data-pct="25" data-side="sell">25%</button><button data-pct="50" data-side="sell">50%</button><button data-pct="75" data-side="sell">75%</button><button data-pct="100" data-side="sell">100%</button>
+            </div>
+            <div class="bs-est" id="bsSellEst">Estimasi: —</div>
+            <button class="btn sellnow" id="btnSellPaper">Jual (Paper)</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="panel">
       <h2>Pasar Live — 8 Aset Spot USDT</h2>
-      <p class="sub">Semua angka di tabel ini adalah data bursa <strong>ASLI</strong>: harga terakhir, perubahan 24 jam, high/low 24 jam, volume, quote volume, bid/ask &amp; spread dari <span id="assetSrcLabel">Binance Vision</span>. RSI(14) dan momentum dihitung dari klines 1 jam asli. Tren mini digambar dari klines yang sama — bukan data buatan.</p>
+      <p class="sub">Semua angka di tabel ini adalah data bursa <strong>ASLI</strong>: harga terakhir, perubahan 24 jam, high/low 24 jam, volume, quote volume, bid/ask &amp; spread dari <span id="assetSrcLabel">Binance Vision</span>. RSI(14) dan momentum dihitung dari klines 1 jam asli. Grafik mini (sparkline) langsung diisi dari klines historis REST untuk kedelapan aset begitu halaman dibuka, lalu titik harga live ditambahkan di ujungnya pada setiap update — grafik tidak menunggu tick WebSocket terkumpul dulu.</p>
       <div class="toolbar">
         <input type="search" id="assetSearch" placeholder="Cari aset… (mis. BTC)" aria-label="Cari aset" style="min-width:200px">
         <span class="sp"></span>
         <span class="small muted" id="assetTickInfo">Menunggu data live pertama…</span>
       </div>
       <div class="tblwrap"><table aria-label="Daftar aset live">
-        <thead><tr><th>Simbol</th><th>Nama</th><th class="num">Harga (live)</th><th class="num">24h %</th><th class="num">High 24h</th><th class="num">Low 24h</th><th class="num">Volume 24h</th><th class="num">Quote Vol ($)</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Spread</th><th class="num">RSI 1h</th><th>Tren (klines 1h)</th></tr></thead>
+        <thead><tr><th><span aria-hidden="true" style="color:#e8a100;font-size:14px">★</span><span class="sr-only">Favorit</span></th><th>Pasangan</th><th class="num">Harga Terakhir</th><th class="num">Perubahan 24j</th><th class="num">High 24j</th><th class="num">Low 24j</th><th class="num">Volume 24j</th><th class="num">Nilai Vol ($)</th><th class="num">Bid</th><th class="num">Ask</th><th class="num">Spread</th><th class="num">RSI 1j</th><th>Grafik</th></tr></thead>
         <tbody id="assetBody"><tr><td colspan="13" class="muted">Menghubungkan ke exchange…</td></tr></tbody>
       </table></div>
     </div>
@@ -492,8 +679,8 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
   <!-- ================= TAB: PANDUAN ================= -->
   <section class="tabpage" id="page-panduan" role="tabpanel" aria-labelledby="tabbtn-panduan">
     <div class="manual">
-      <h2 style="border:none;margin-bottom:2px">Modul Penggunaan TradingBot — v2.0 LIVE</h2>
-      <p class="muted" style="margin-top:0">Panduan lengkap, diperbarui 5 Desember 2026 untuk edisi harga bursa asli. Baca bagian 1–3 sebelum menekan Start pertama kali.</p>
+      <h2 style="border:none;margin-bottom:2px">Modul Penggunaan TradingBot — v2.2</h2>
+      <p class="muted" style="margin-top:0">Panduan lengkap, diperbarui 5 Desember 2026: edisi harga bursa asli (v2.0) dengan tampilan baru ala bursa kripto Indonesia dan navigasi handphone (v2.2). Baca bagian 1–3 sebelum menekan Start pertama kali.</p>
       <nav class="toc" aria-label="Daftar isi panduan">
         <a href="#p-ringkas">1 · Ringkasan Aplikasi</a>
         <a href="#p-live">2 · Data Live: Sumber &amp; Kejujuran Status</a>
@@ -516,10 +703,11 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
         <a href="#p-faq">19 · FAQ</a>
         <a href="#p-glosarium">20 · Glosarium</a>
         <a href="#p-workflow">21 · Workflow yang Disarankan</a>
+        <a href="#p-navigasi">22 · Navigasi v2.2 — Desktop &amp; Handphone</a>
       </nav>
 
       <h2 id="p-ringkas">1 · Ringkasan Aplikasi</h2>
-      <p>TradingBot v2.0 adalah <strong>control room paper trading dengan harga bursa asli</strong>: seluruh harga pasar ditarik langsung dari API publik exchange secara real-time, sementara uang dan keputusan trading-nya adalah simulasi (paper) yang dinilai memakai harga asli tersebut. Kamu belajar mekanisme bot trading sungguhan — sinyal dari banyak strategi, validasi pipeline risiko, buka/tutup posisi, pencatatan lengkap — tanpa risiko finansial dan tanpa order sungguhan.</p>
+      <p>TradingBot v2.2 adalah <strong>control room paper trading dengan harga bursa asli</strong>: seluruh harga pasar ditarik langsung dari API publik exchange secara real-time, sementara uang dan keputusan trading-nya adalah simulasi (paper) yang dinilai memakai harga asli tersebut. Kamu belajar mekanisme bot trading sungguhan — sinyal dari banyak strategi, validasi pipeline risiko, buka/tutup posisi, pencatatan lengkap — tanpa risiko finansial dan tanpa order sungguhan.</p>
       <ul>
         <li><strong>Harga LIVE:</strong> 8 pasangan spot USDT (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK) dari Binance Vision; fallback otomatis ke OKX.</li>
         <li><strong>2 proses:</strong> Engine (eksekusi paper) + Watchdog (pengawas data &amp; risiko dengan kill switch).</li>
@@ -537,7 +725,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
         <li><strong>Fallback exchange — OKX:</strong> bila REST Binance gagal 2× berturut-turut, sumber berpindah ke API publik OKX (<code>/api/v5/market/tickers</code> &amp; candles) dan bilah status menampilkan “OKX (fallback)”. Aplikasi mencoba kembali ke Binance setiap ±60 detik.</li>
         <li><strong>Data derivatif — Hyperliquid:</strong> funding rate, open interest, dan mark price per aset ditarik dari <code>api.hyperliquid.xyz/info</code> (<code>metaAndAssetCtxs</code>) untuk strategi OI Divergence dan konteks pasar. Bila gagal, strategi terkait memakai proksi dari data spot live dan keterangannya menyebutkannya.</li>
         <li><strong>Sentimen — Alternative.me:</strong> Fear &amp; Greed Index harian untuk konteks pasar dan strategi Macro Event Rotation.</li>
-        <li><strong>Yang TIDAK terhubung</strong> (dilabeli jujur di tab System): Coinglass, Glassnode, Whale Alert, FRED, dan RSS berita tidak ditarik; tidak ada angka palsu yang ditampilkan atas nama mereka. Lonjakan volume dideteksi dari data volume Binance asli sebagai proksi aktivitas whale.</li>
+        <li><strong>Yang TIDAK terhubung</strong> (dilabeli jujur di tab Sistem): Coinglass, Glassnode, Whale Alert, FRED, dan RSS berita tidak ditarik; tidak ada angka palsu yang ditampilkan atas nama mereka. Lonjakan volume dideteksi dari data volume Binance asli sebagai proksi aktivitas whale.</li>
         <li><strong>STALE:</strong> bila update terakhir berumur &gt; 15 detik, banner merah muncul, status berubah STALE, dan langkah 1 pipeline menolak semua sinyal baru sampai data segar kembali.</li>
         <li>Bilah status di atas selalu menampilkan: status LIVE/STALE, sumber aktif, keadaan WebSocket &amp; REST, waktu update terakhir (WIB), dan umur data.</li>
       </ul>
@@ -556,7 +744,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
         <li>Tunggu bilah status menampilkan <strong>● LIVE — Binance Vision</strong> dan harga BTC terisi. Bila menampilkan STALE/ERROR, periksa koneksi internetmu lalu tekan <span class="kbd">↻ Segarkan Data</span>.</li>
         <li>Biarkan pengaturan awal: profil <strong>Moderat</strong>, tier AI <strong>Balanced</strong>, auto-evaluasi aktif.</li>
         <li>Tekan <span class="kbd">▶ Start</span>. Status berubah menjadi BERJALAN dan sesi baru dibuat.</li>
-        <li>Tekan <span class="kbd">⚡ Evaluasi Sekarang</span> beberapa kali (atau biarkan auto-evaluasi bekerja). Perhatikan panel Pipeline Validasi dan tab Signals — sinyal kini lahir dari indikator pasar yang sedang terjadi.</li>
+        <li>Tekan <span class="kbd">⚡ Evaluasi Sekarang</span> beberapa kali (atau biarkan auto-evaluasi bekerja). Perhatikan panel Pipeline Validasi dan tab Sinyal — sinyal kini lahir dari indikator pasar yang sedang terjadi.</li>
         <li>Buka tab <strong>Trading</strong>: posisi yang lolos validasi muncul di tabel Posisi Terbuka dan nilai uPnL-nya bergerak mengikuti harga live.</li>
         <li>Tunggu posisi tertutup otomatis (take profit / stop loss), lalu buka tab <strong>Trades</strong> dan klik barisnya untuk membaca narasi &amp; post-mortem.</li>
         <li>Selesai? Tekan <span class="kbd">⏹ Stop</span>. Data paper tersimpan otomatis; harga akan ditarik segar lagi saat halaman dibuka kembali.</li>
@@ -575,19 +763,19 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
       </ul>
 
       <h2 id="p-tab">6 · Penjelasan Setiap Tab</h2>
-      <h3>Trading</h3>
+      <h3>Beranda</h3>
       <p>Layar utama: KPI ekuitas (mark harga live) &amp; P&amp;L, kurva ekuitas vs buy &amp; hold BTC asli, metrik performa, posisi terbuka, konteks pasar live (Fear &amp; Greed + funding/OI Hyperliquid), kalkulator position sizing berbasis harga live, panel backtest data asli, dan visualisasi pipeline.</p>
-      <h3>Sessions</h3>
+      <h3>Bot (Sesi)</h3>
       <p>Riwayat sesi: kapan mulai/selesai, berapa siklus dan trade, P&amp;L per sesi, profil &amp; tier yang dipakai.</p>
-      <h3>Assets</h3>
+      <h3>Market</h3>
       <p>Kedelapan aset dengan data bursa asli: harga terakhir, perubahan 24 jam, high/low, volume &amp; quote volume, bid/ask/spread, RSI 1 jam, dan tren mini dari klines asli.</p>
-      <h3>Trades</h3>
+      <h3>Riwayat</h3>
       <p>Ledger semua trade paper selesai + narasi dan post-mortem. Harga entry/exit adalah harga live saat kejadian. Bisa dicari, difilter, diekspor CSV.</p>
-      <h3>Strategies</h3>
+      <h3>Strategi</h3>
       <p>Pengaturan 10 strategi (aktif, bobot, parameter) dan panel Meta-Learning.</p>
-      <h3>Signals</h3>
+      <h3>Sinyal</h3>
       <p>Seluruh sinyal dari indikator live beserta keputusan pipeline-nya dan harga sinyalnya, plus panel Kalibrasi Confidence.</p>
-      <h3>System</h3>
+      <h3>Sistem</h3>
       <p>Status 2 proses, editor batas risiko, status koneksi &amp; uji data live, label kejujuran 12 sumber data, deteksi anomali, ekspor/impor/reset, unduh HTML mandiri, dan audit log.</p>
       <h3>Panduan</h3>
       <p>Modul yang sedang kamu baca ini.</p>
@@ -748,7 +936,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
       <h2 id="p-workflow">21 · Workflow yang Disarankan</h2>
       <ol>
         <li><strong>Satu eksperimen per sesi:</strong> ubah satu hal saja (profil, tier, atau komposisi strategi) agar perbandingan antar sesi bermakna.</li>
-        <li><strong>Cocokkan harga:</strong> sesekali bandingkan harga di tab Assets dengan exchange langsung — kebiasaan verifikasi ini penting di trading sungguhan.</li>
+        <li><strong>Cocokkan harga:</strong> sesekali bandingkan harga di tab Market dengan exchange langsung — kebiasaan verifikasi ini penting di trading sungguhan.</li>
         <li><strong>Catat hipotesis sebelum Start</strong> — lalu nilai dari data sesi, bukan perasaan.</li>
         <li><strong>Tinjau post-mortem</strong> setiap 10 trade selesai.</li>
         <li><strong>Periksa kalibrasi</strong> sebelum mempercayai confidence.</li>
@@ -757,12 +945,62 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
         <li><strong>Berhenti saat batas tercapai:</strong> bila watchdog menghentikan bot, baca audit log &amp; post-mortem dulu sebelum Start lagi.</li>
       </ol>
       <div class="callout"><strong>Selamat belajar.</strong> Ingat selalu: HARGA ASLI, UANG SIMULASI — tanpa API key, tanpa order sungguhan, tanpa jaminan keuntungan.</div>
+
+      <h2 id="p-navigasi">22 · Navigasi v2.2 — Desktop &amp; Handphone</h2>
+      <p>Sejak v2.2 tampilan TradingBot mengikuti pola bursa kripto Indonesia yang sudah akrab: permukaan putih bersih, teks navy, tombol utama biru, hijau untuk beli/positif, merah untuk jual/negatif. Nama menu disederhanakan menjadi Bahasa Indonesia sehari-hari. Semua fitur dan data live dari v2.0 tetap sama — yang berubah hanya cara menavigasinya.</p>
+      <h3>Di desktop / laptop</h3>
+      <ul>
+        <li><strong>Header atas</strong> selalu terlihat: logo TradingBot by Quietlyhazy, status LIVE/PAPER, saldo kas, ekuitas, P&amp;L, dan status bot.</li>
+        <li><strong>Bilah menu</strong> di bawah header berisi 8 menu: <strong>Beranda</strong> (ringkasan, kurva ekuitas, posisi, kalkulator sizing, backtest), <strong>Market</strong> (tabel harga live + detail aset), <strong>Bot</strong> (riwayat sesi bot), <strong>Strategi</strong>, <strong>Sinyal</strong>, <strong>Riwayat</strong> (ledger trade), <strong>Sistem</strong>, dan <strong>Panduan</strong>.</li>
+        <li><strong>Strip Pasar Sekilas</strong> di Beranda menampilkan harga semua koin dalam kartu kecil — klik satu koin untuk membuka detailnya.</li>
+        <li><strong>Detail aset</strong> di tab Market: harga besar, perubahan 24 jam, grafik klines 1 jam, statistik 24 jam, dan panel Bid/Ask terbaik. Klik baris koin mana pun di tabel untuk mengganti aset yang ditampilkan. Tabel Market punya kolom <strong>bintang favorit</strong> (koin favorit naik ke urutan atas) dan sel pasangan gabungan (mis. BTC/USDT + nama lengkapnya).</li>
+        <li><strong>Panel Beli / Jual (Paper)</strong> di tab Market meniru panel order bursa: saldo tersedia, kolom harga (mengikuti Ask untuk Beli dan Bid untuk Jual), kolom jumlah, tombol persentase 25/50/75/100%, dan estimasi unit. Tombolnya membuka posisi paper LONG/SHORT yang tercatat seperti posisi bot — tetap simulasi, bukan order sungguhan.</li>
+        <li><strong>Sparkline selalu terisi:</strong> grafik mini di tabel Market di-seed langsung dari klines historis REST (48 candle 1 jam terakhir) untuk semua 8 aset saat halaman dibuka — termasuk saat WebSocket tidak tersedia dan aplikasi berjalan dengan polling REST — kemudian titik harga live ditambahkan di ujung deret pada setiap pembaruan harga.</li>
+      </ul>
+      <h3>Di handphone</h3>
+      <ul>
+        <li><strong>Navigasi bawah</strong> menggantikan bilah menu: <strong>Beranda</strong>, <strong>Market</strong>, <strong>Bot</strong>, <strong>Riwayat</strong>, dan <strong>Lainnya</strong>. Menu Lainnya membuka panel geser dari bawah berisi Strategi, Sinyal, Sistem, dan Panduan.</li>
+        <li><strong>Kartu saldo &amp; status</strong> di bagian atas menampilkan saldo kas, ekuitas, P&amp;L, dan status bot dalam format ringkas; bilah status LIVE tepat di bawahnya.</li>
+        <li><strong>Bilah aksi cepat</strong> melayang di atas navigasi bawah pada tab Beranda dan Bot: tombol Start/Pause/Resume mengikuti status bot, di samping tombol ⚡ Evaluasi — tidak perlu menggulir ke panel kontrol.</li>
+        <li><strong>Tabel menjadi kartu:</strong> riwayat trade, sinyal, dan sesi tampil sebagai kartu berisi pasangan label–nilai yang mudah dibaca; daftar Market menjadi baris ringkas (koin, harga, volume, % 24 jam, grafik mini) yang bisa diketuk untuk melihat detail — tidak ada lagi geser menyamping.</li>
+        <li>Semua tombol berukuran sentuh minimal 44px dan teks dibuat 14–16px agar nyaman dibaca dan diketuk di layar kecil.</li>
+      </ul>
+      <div class="callout"><strong>Data paper aman:</strong> perubahan tampilan v2.2 tidak mengubah format penyimpanan — saldo, posisi, sesi, sinyal, dan riwayat dari v2.0 terbaca seperti biasa.</div>
     </div>
   </section>
 
   <footer>
-    <p><strong>TradingBot v2.0 — Edisi LIVE (5 Desember 2026).</strong> Satu file HTML mandiri, tanpa server, tanpa login; data paper tersimpan lokal di browser (localStorage). Harga pasar: Binance Vision Spot (utama) / OKX (fallback), real-time via WebSocket + REST; funding &amp; OI: Hyperliquid; sentimen: Alternative.me Fear &amp; Greed. Seluruh trading adalah PAPER untuk edukasi: bukan saran keuangan, tidak ada jaminan keuntungan, dan tidak pernah mengeksekusi order sungguhan. Trading aset berisiko tinggi dapat menghilangkan seluruh modal.</p>
+    <p><strong>TradingBot v2.2 — Edisi LIVE, tampilan ala bursa Indonesia (5 Desember 2026).</strong> Satu file HTML mandiri, tanpa server, tanpa login; data paper tersimpan lokal di browser (localStorage). Harga pasar: Binance Vision Spot (utama) / OKX (fallback), real-time via WebSocket + REST; funding &amp; OI: Hyperliquid; sentimen: Alternative.me Fear &amp; Greed. Seluruh trading adalah PAPER untuk edukasi: bukan saran keuangan, tidak ada jaminan keuntungan, dan tidak pernah mengeksekusi order sungguhan. Trading aset berisiko tinggi dapat menghilangkan seluruh modal.</p>
   </footer>
+</div>
+
+<!-- ===== Aksi cepat HP ===== -->
+<div class="mobar" id="mobar">
+  <button class="btn primary" id="mobarMain">▶ Start Bot</button>
+  <button class="btn gold" id="mobarTick">⚡ Evaluasi</button>
+</div>
+
+<!-- ===== Navigasi bawah HP ===== -->
+<nav class="bottomnav" aria-label="Navigasi bawah">
+  <button data-go="trading" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg>Beranda</button>
+  <button data-go="assets" aria-label="Market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg>Market</button>
+  <button data-go="sessions" aria-label="Bot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V4"/><circle cx="12" cy="3.4" r="1" fill="currentColor"/><circle cx="9.4" cy="13.2" r="1.1" fill="currentColor"/><circle cx="14.6" cy="13.2" r="1.1" fill="currentColor"/><path d="M9.5 16.6h5"/></svg>Bot</button>
+  <button data-go="trades" aria-label="Riwayat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7l-1.2 3.4"/><path d="M12 7.5V12l3 2"/></svg>Riwayat</button>
+  <button id="bnMore" aria-label="Lainnya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>Lainnya</button>
+</nav>
+
+<!-- ===== Bottom sheet "Lainnya" ===== -->
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="Menu lainnya">
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h2>Menu Lainnya</h2>
+    <button class="sitem" data-go="strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9"/><path d="M4 9c3-4 6 2 9-2 2-2.6 5-1.6 7-3"/><circle cx="4" cy="19" r="1.4" fill="currentColor"/></svg>Strategi<span class="cnt">10 strategi</span></button>
+    <button class="sitem" data-go="signals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5z"/></svg>Sinyal</button>
+    <button class="sitem" data-go="system"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Sistem</button>
+    <button class="sitem" data-go="panduan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Panduan Penggunaan</button>
+    <button class="sitem" id="sheetClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Tutup</button>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -770,7 +1008,7 @@ footer{margin-top:28px;border-top:2px solid var(--line2);padding-top:14px;font-s
 <script>
 "use strict";
 /* ================= KONSTANTA & DEFINISI ================= */
-var APP_VERSION = "v2.0 LIVE · 5 Des 2026";
+var APP_VERSION = "v2.2 · 5 Des 2026";
 var LS_KEY = "tradingbot-live-v2";
 var OLD_LS_KEY = "tradingbot-hosting-v1";
 var START_BALANCE = 100000;
@@ -863,6 +1101,7 @@ var LIVE = {
   binanceFails: 0, lastError: "",
   tickers: {},                 /* sym -> {price,chgPct,high,low,vol,qvol,bid,ask,open,ts} */
   klines: {},                  /* sym -> {closes:[],vols:[],times:[]} interval 1h */
+  spark: {},                   /* sym -> [harga] di-seed dari klines REST, lalu ditambah tick live */
   prevPrices: {},              /* sym -> harga update sebelumnya (deteksi lonjakan) */
   fng: null,                   /* {value, cls, ts} */
   hl: {},                      /* sym -> {funding, oi, mark} */
@@ -883,6 +1122,14 @@ function setTicker(sym, t){
   }
   if(t.price) LIVE.prevPrices[sym] = prev || t.price;
   LIVE.tickers[sym] = t;
+  /* Sparkline: tambahkan tick live di ujung deret yang di-seed dari klines REST */
+  if(t.price){
+    var spk = LIVE.spark[sym];
+    if(spk && spk.length && spk[spk.length-1] !== t.price){
+      spk.push(t.price);
+      if(spk.length > 140) spk.splice(0, spk.length - 140);
+    }
+  }
   LIVE.lastUpdate = Date.now();
   if(!S.benchAnchor && sym === "BTC" && t.price){ S.benchAnchor = t.price; }
   var dk = new Date().toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"});
@@ -957,19 +1204,20 @@ function fetchKlinesFor(sym){
   if(LIVE.source === "binance"){
     return fetchJSON(BINANCE_REST + "/api/v3/klines?symbol=" + def.pair + "&interval=1h&limit=100").then(function(rows){
       LIVE.klines[sym] = { closes: rows.map(function(r){ return parseFloat(r[4]); }), vols: rows.map(function(r){ return parseFloat(r[5]); }), times: rows.map(function(r){ return r[0]; }) };
+      LIVE.spark[sym] = LIVE.klines[sym].closes.slice(-48); /* seed sparkline langsung dari klines historis REST */
       LIVE.lastKlineOk = Date.now();
     });
   }
   return fetchJSON(OKX_REST + "/api/v5/market/candles?instId=" + def.okx + "&bar=1H&limit=100").then(function(res){
     var rows = (res.data || []).slice().reverse();
     LIVE.klines[sym] = { closes: rows.map(function(r){ return parseFloat(r[4]); }), vols: rows.map(function(r){ return parseFloat(r[5]); }), times: rows.map(function(r){ return parseInt(r[0],10); }) };
+    LIVE.spark[sym] = LIVE.klines[sym].closes.slice(-48); /* seed sparkline langsung dari candle historis REST */
     LIVE.lastKlineOk = Date.now();
   });
 }
 function fetchAllKlines(){
-  var chain = Promise.resolve();
-  ASSET_DEFS.forEach(function(a){ chain = chain.then(function(){ return fetchKlinesFor(a.sym).catch(function(){}); }); });
-  return chain;
+  /* Paralel agar sparkline & indikator kedelapan aset terisi secepat mungkin */
+  return Promise.all(ASSET_DEFS.map(function(a){ return fetchKlinesFor(a.sym).catch(function(){}); }));
 }
 function fetchFNG(){
   return fetchJSON("https://api.alternative.me/fng/?limit=1").then(function(d){
@@ -1447,9 +1695,9 @@ function chartSVG(){
   return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik kurva ekuitas versus buy and hold BTC asli">'
     + '<line x1="'+pad+'" y1="'+(H-pad-((START_BALANCE-mn)/(mx-mn))*(H-2*pad)).toFixed(1)+'" x2="'+(W-pad)+'" y2="'+(H-pad-((START_BALANCE-mn)/(mx-mn))*(H-2*pad)).toFixed(1)+'" stroke="var(--line2)" stroke-dasharray="4 4"/>'
     + '<polyline fill="none" stroke="#8b98a8" stroke-width="2" points="'+pts(bh)+'"/>'
-    + '<polyline fill="none" stroke="#f5b921" stroke-width="2.6" points="'+pts(eq)+'"/>'
+    + '<polyline fill="none" stroke="#0066e5" stroke-width="2.6" points="'+pts(eq)+'"/>'
     + '<text x="'+pad+'" y="14" fill="var(--ink2)" font-size="11">Maks '+fmt$(mx)+'</text>'
-    + '<text x="'+pad+'" y="'+(H-2)+'" fill="var(--ink2)" font-size="11">Min '+fmt$(mn)+' · Emas: Bot (paper) · Abu: B&amp;H BTC asli</text></svg>';
+    + '<text x="'+pad+'" y="'+(H-2)+'" fill="var(--ink2)" font-size="11">Min '+fmt$(mn)+' · Biru: Bot (paper) · Abu: B&amp;H BTC asli</text></svg>';
 }
 function metrics(){
   var closed=S.trades;
@@ -1474,7 +1722,7 @@ function renderHeader(){
   var m=metrics();
   $("tsCash").textContent=fmt$(S.cash);
   $("tsEquity").textContent=fmt$(m.eq);
-  var p=$("tsPnl"); p.textContent=fmt$(m.pnl); p.style.color = m.pnl>=0? "#57d99a":"#ff8a7a";
+  var p=$("tsPnl"); p.textContent=fmt$(m.pnl); p.style.color = m.pnl>=0? "#0b7a47":"#c62f35";
   $("tsTick").textContent=S.tick;
   $("cntSessions").textContent=S.sessions.length;
   $("cntTrades").textContent=S.trades.length;
@@ -1552,21 +1800,29 @@ function renderAssets(){
   var b=$("assetBody"); if(!b) return;
   var q=($("assetSearch").value||"").toUpperCase();
   var defs = ASSET_DEFS.filter(function(a){ return !q || a.sym.indexOf(q)>=0 || a.name.toUpperCase().indexOf(q)>=0; });
+  if(typeof FAVS!=="undefined" && FAVS.length){
+    defs = defs.slice().sort(function(x,y){ var fx=FAVS.indexOf(x.sym)>=0?0:1, fy=FAVS.indexOf(y.sym)>=0?0:1; return fx-fy; });
+  }
   if(!Object.keys(LIVE.tickers).length){
     b.innerHTML='<tr><td colspan="13" class="muted">Menghubungkan ke exchange… bila lebih dari 15 detik, periksa koneksi internet lalu tekan Segarkan Data.</td></tr>'; return;
   }
   b.innerHTML = defs.map(function(a){
-    var t = LIVE.tickers[a.sym]; if(!t) return '<tr><td><strong>'+a.sym+'</strong></td><td>'+esc(a.name)+'</td><td colspan="11" class="muted">Menunggu data…</td></tr>';
+    var t = LIVE.tickers[a.sym]; if(!t) return '<tr data-sym="'+a.sym+'"><td></td><td><strong>'+a.sym+'/USDT</strong><br><span class="muted small">'+esc(a.name)+'</span></td><td colspan="11" class="muted">Menunggu data…</td></tr>';
     var ind = indicators(a.sym);
     var spread = (t.ask && t.bid) ? (t.ask - t.bid) : 0;
     var spreadPct = t.price ? spread/t.price*100 : 0;
     var k = LIVE.klines[a.sym];
+    var sparkSeries = (LIVE.spark[a.sym] && LIVE.spark[a.sym].length > 1) ? LIVE.spark[a.sym] : (k ? k.closes : null);
     var spark = "";
-    if(k && k.closes.length > 1){
-      var cs = k.closes.slice(-40), mn = Math.min.apply(null,cs), mx = Math.max.apply(null,cs);
+    if(sparkSeries && sparkSeries.length > 1){
+      var cs = sparkSeries.slice(-48), mn = Math.min.apply(null,cs), mx = Math.max.apply(null,cs);
       spark = cs.map(function(v,i){ var y = 22 - ((v-mn)/Math.max(1e-12, mx-mn))*18; return (i*3) + "," + y.toFixed(1); }).join(" ");
     }
-    return '<tr><td><strong>'+a.sym+'</strong></td><td>'+esc(a.name)+'</td><td class="num"><strong>'+fmtPrice(t.price)+'</strong></td>'
+    var coinCols = {BTC:"#f7931a", ETH:"#627eea", SOL:"#7b61ff", BNB:"#d99e06", XRP:"#3d454d", ADA:"#2f5fd0", DOGE:"#b89b2e", LINK:"#2a5ada"};
+    var coinSpan = '<span class="coin" style="--cc:' + (coinCols[a.sym] || "#0066e5") + '" aria-hidden="true">' + a.sym.charAt(0) + "</span>";
+    var isFav = (typeof FAVS!=="undefined" && FAVS.indexOf(a.sym)>=0);
+    var favBtn = '<button class="favbtn' + (isFav ? " on" : "") + '" data-fav="' + a.sym + '" aria-pressed="' + isFav + '" aria-label="Tandai ' + a.sym + ' sebagai favorit">' + (isFav ? "★" : "☆") + "</button>";
+    return '<tr data-sym="'+a.sym+'"><td>' + favBtn + '</td><td>' + coinSpan + '<strong>'+a.sym+'/USDT</strong><br><span class="muted small">'+esc(a.name)+'</span></td><td class="num"><strong>'+fmtPrice(t.price)+'</strong></td>'
       +'<td class="num '+(t.chgPct>=0?"pos":"neg")+'">'+fmtPct(t.chgPct)+'</td><td class="num">'+fmtPrice(t.high)+'</td><td class="num">'+fmtPrice(t.low)+'</td>'
       +'<td class="num">'+fmtCompact(t.vol)+'</td><td class="num">$'+fmtCompact(t.qvol)+'</td>'
       +'<td class="num">'+fmtPrice(t.bid)+'</td><td class="num">'+fmtPrice(t.ask)+'</td>'
@@ -2097,5 +2353,302 @@ setInterval(function(){
 }, 12000);
 setInterval(function(){ renderLiveBar(); }, 1000);
 </script>
+<script>
+"use strict";
+/* ================= v2.2: NAVIGASI, DETAIL ASET, STRIP PASAR ================= */
+var COIN_COLORS = {BTC:"#f7931a", ETH:"#627eea", SOL:"#7b61ff", BNB:"#d99e06", XRP:"#3d454d", ADA:"#2f5fd0", DOGE:"#b89b2e", LINK:"#2a5ada"};
+var SEL_ASSET = "BTC";
+var FAVS = [];
+function saveUI(){ try{ localStorage.setItem("tradingbot-ui-v21", JSON.stringify({sel: SEL_ASSET, favs: FAVS})); }catch(e){} }
+try{
+  var rawUI = localStorage.getItem("tradingbot-ui-v21");
+  if(rawUI){
+    if(rawUI.charAt(0) === "{"){ var uiObj = JSON.parse(rawUI); if(uiObj.sel && assetDef(uiObj.sel)) SEL_ASSET = uiObj.sel; if(Array.isArray(uiObj.favs)) FAVS = uiObj.favs.filter(function(s){ return !!assetDef(s); }); }
+    else if(assetDef(rawUI)) SEL_ASSET = rawUI;
+  }
+}catch(e){}
+
+function coinHTML(sym, lg){
+  var d = assetDef(sym);
+  var initial = sym ? sym.charAt(0) : "?";
+  return '<span class="coin' + (lg ? " lg" : "") + '" style="--cc:' + (COIN_COLORS[sym] || "#0066e5") + '" aria-hidden="true">' + initial + "</span>";
+}
+function switchTab(name){
+  var btn = document.querySelector('.tabs [data-tab="' + name + '"]');
+  if(btn) btn.click();
+  updateBottomNav(name);
+  var mobar = $("mobar");
+  if(mobar) mobar.classList.toggle("hide", !(name === "trading" || name === "sessions"));
+}
+function updateBottomNav(name){
+  var map = {trading:"trading", assets:"assets", sessions:"sessions", trades:"trades"};
+  document.querySelectorAll(".bottomnav [data-go]").forEach(function(b){
+    b.classList.toggle("on", map[name] === b.getAttribute("data-go"));
+  });
+  var more = $("bnMore");
+  if(more) more.classList.toggle("on", ["strategies","signals","system","panduan"].indexOf(name) >= 0);
+}
+function openSheet(){ var w = $("sheetWrap"); if(w){ w.classList.add("open"); var f = w.querySelector(".sitem"); if(f) f.focus(); } }
+function closeSheet(){ var w = $("sheetWrap"); if(w) w.classList.remove("open"); }
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.addEventListener("click", function(){ closeSheet(); switchTab(b.getAttribute("data-go")); });
+});
+var bnMoreBtn = $("bnMore");
+if(bnMoreBtn) bnMoreBtn.addEventListener("click", openSheet);
+var sheetScrim = $("sheetScrim");
+if(sheetScrim) sheetScrim.addEventListener("click", closeSheet);
+var sheetCloseBtn = $("sheetClose");
+if(sheetCloseBtn) sheetCloseBtn.addEventListener("click", closeSheet);
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSheet(); });
+/* Sinkronkan navigasi bawah saat tab desktop diklik */
+document.querySelectorAll(".tabs [data-tab]").forEach(function(btn){
+  btn.addEventListener("click", function(){ updateBottomNav(btn.getAttribute("data-tab")); var mobar = $("mobar"); if(mobar){ var n = btn.getAttribute("data-tab"); mobar.classList.toggle("hide", !(n === "trading" || n === "sessions")); } });
+});
+
+/* ===== Strip pasar di Beranda ===== */
+var lastStripHTML = "";
+function renderStrip(){
+  var box = $("mktStrip"); if(!box) return;
+  if(!Object.keys(LIVE.tickers).length){
+    if(!box.innerHTML) box.innerHTML = '<span class="muted small">Menghubungkan ke exchange… harga semua koin akan tampil di sini.</span>';
+    return;
+  }
+  var html = ASSET_DEFS.map(function(a){
+    var t = LIVE.tickers[a.sym]; if(!t) return "";
+    return '<button class="chip" data-chip="' + a.sym + '" aria-label="Lihat detail ' + a.sym + '">'
+      + coinHTML(a.sym)
+      + '<span><span class="cs">' + a.sym + '/USDT</span><span class="cp">$' + fmtPrice(t.price) + '</span></span>'
+      + '<span class="cc ' + (t.chgPct >= 0 ? "pos" : "neg") + '">' + fmtPct(t.chgPct) + "</span></button>";
+  }).join("");
+  if(html !== lastStripHTML){
+    lastStripHTML = html;
+    box.innerHTML = html;
+    box.querySelectorAll("[data-chip]").forEach(function(c){
+      c.addEventListener("click", function(){ selectAsset(c.getAttribute("data-chip")); switchTab("assets"); });
+    });
+  }
+}
+
+/* ===== Detail aset terpilih (tab Market) ===== */
+function selectAsset(sym){
+  if(!assetDef(sym)) return;
+  SEL_ASSET = sym;
+  saveUI();
+  bsDirtyBuy = true; bsDirtySell = true; /* harga panel beli/jual mengikuti aset baru */
+  renderAssetDetail(); renderBuySell();
+}
+function renderAssetDetail(){
+  var box = $("assetDetail"); if(!box) return;
+  var a = assetDef(SEL_ASSET); if(!a) return;
+  var t = LIVE.tickers[SEL_ASSET];
+  var head = '<div class="pair-line">' + coinHTML(SEL_ASSET, true)
+    + '<div><div style="font-size:19px;font-weight:800;line-height:1.15">' + SEL_ASSET + '/USDT <span class="muted" style="font-weight:600;font-size:14px">' + esc(a.name) + '</span></div>'
+    + '<div class="small muted">Harga spot asli · ' + sourceLabel() + ' · ketuk baris koin di bawah untuk mengganti aset</div></div></div>';
+  if(!t){ box.innerHTML = head + '<p class="muted" style="margin-top:10px">Menunggu data live ' + SEL_ASSET + ' dari exchange…</p>'; return; }
+  var ind = indicators(SEL_ASSET);
+  var spread = (t.ask && t.bid) ? (t.ask - t.bid) : 0;
+  var spreadPct = t.price ? spread / t.price * 100 : 0;
+  var mid = (t.ask && t.bid) ? (t.ask + t.bid) / 2 : t.price;
+  var bidW = mid ? Math.max(8, Math.min(100, t.bid / mid * 100 - 2)) : 50;
+  var k = LIVE.klines[SEL_ASSET];
+  var chart = '<p class="muted small">Grafik klines 1 jam sedang dimuat…</p>';
+  if(k && k.closes.length > 1){
+    var cs = k.closes.slice(-60), mn = Math.min.apply(null, cs), mx = Math.max.apply(null, cs), rng = Math.max(1e-12, mx - mn);
+    var W = 560, H = 150, pts = cs.map(function(v, i){ return (i * (W / (cs.length - 1))).toFixed(1) + "," + (H - 8 - ((v - mn) / rng) * (H - 20)).toFixed(1); }).join(" ");
+    var colr = t.chgPct >= 0 ? "#0e9f5d" : "#e5484d";
+    chart = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik harga ' + SEL_ASSET + ' dari klines 1 jam asli">'
+      + '<polygon fill="' + colr + '" opacity="0.10" points="0,' + H + ' ' + pts + ' ' + W + ',' + H + '"/>'
+      + '<polyline fill="none" stroke="' + colr + '" stroke-width="2.4" points="' + pts + '"/>'
+      + '<text x="2" y="12" fill="var(--ink2)" font-size="11">Tertinggi klines: $' + fmtPrice(mx) + '</text>'
+      + '<text x="2" y="' + (H - 2) + '" fill="var(--ink2)" font-size="11">Terendah klines: $' + fmtPrice(mn) + ' · 60 candle 1 jam terakhir</text></svg>';
+  }
+  box.innerHTML = head
+    + '<div class="adet" style="margin-top:12px">'
+    + '<div><div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:11px">Harga Terakhir (Live)</div>'
+    + '<div class="big-price">$' + fmtPrice(t.price) + '</div>'
+    + '<span class="chgpill ' + (t.chgPct >= 0 ? "up" : "dn") + '">' + fmtPct(t.chgPct) + ' · 24 jam</span>'
+    + '<div style="margin-top:10px">' + chart + "</div></div>"
+    + '<div><h3 style="margin-top:0">Statistik 24 Jam</h3><div class="statgrid">'
+    + '<div><div class="sl">Tertinggi 24j</div><div class="sv">$' + fmtPrice(t.high) + '</div></div>'
+    + '<div><div class="sl">Terendah 24j</div><div class="sv">$' + fmtPrice(t.low) + '</div></div>'
+    + '<div><div class="sl">Volume 24j</div><div class="sv">' + fmtCompact(t.vol) + ' ' + SEL_ASSET + '</div></div>'
+    + '<div><div class="sl">Nilai Volume</div><div class="sv">$' + fmtCompact(t.qvol) + '</div></div>'
+    + '<div><div class="sl">RSI (klines 1j)</div><div class="sv">' + (ind && ind.rsi !== null ? ind.rsi.toFixed(0) : "—") + '</div></div>'
+    + '<div><div class="sl">Momentum 12j</div><div class="sv">' + (ind ? fmtPct(ind.mom12) : "—") + '</div></div>'
+    + "</div>"
+    + '<p class="small muted" style="margin:10px 0 0">Harga, statistik, RSI, dan momentum semuanya dihitung dari data bursa asli yang sedang berjalan — bukan angka contoh.</p></div>'
+    + '<div><div class="ob"><h3>Bid / Ask Terbaik — ' + SEL_ASSET + '/USDT</h3>'
+    + '<div class="ob-row ask"><i style="width:100%"></i><span class="ob-l">Jual · Ask</span><b>$' + fmtPrice(t.ask) + '</b></div>'
+    + '<div class="ob-spread"><span>Spread</span><span>$' + fmtPrice(spread) + ' (' + spreadPct.toFixed(3) + '%)</span></div>'
+    + '<div class="ob-spread"><span>Harga Tengah</span><span>$' + fmtPrice(mid) + '</span></div>'
+    + '<div class="ob-row bid"><i style="width:' + bidW.toFixed(0) + '%"></i><span class="ob-l">Beli · Bid</span><b>$' + fmtPrice(t.bid) + '</b></div>'
+    + "</div>"
+    + '<p class="small muted" style="margin:8px 0 0">Bid/ask adalah harga terbaik dari ticker exchange (bukan order book penuh). Bot paper memakai harga ini untuk menilai posisi — tidak ada order sungguhan.</p></div>'
+    + "</div>";
+}
+/* Ketuk baris tabel aset -> pilih aset; ketuk bintang -> favorit */
+var assetBodyEl = $("assetBody");
+if(assetBodyEl){
+  assetBodyEl.addEventListener("click", function(ev){
+    var favBtn = ev.target.closest ? ev.target.closest("[data-fav]") : null;
+    if(favBtn){
+      var fsym = favBtn.getAttribute("data-fav");
+      var ix = FAVS.indexOf(fsym);
+      if(ix >= 0) FAVS.splice(ix, 1); else FAVS.push(fsym);
+      saveUI(); renderAssets();
+      toast(fsym + (ix >= 0 ? " dihapus dari favorit." : " ditandai favorit — kini tampil di urutan atas tabel Market."));
+      return;
+    }
+    var tr = ev.target.closest ? ev.target.closest("tr") : null; if(!tr) return;
+    var sym = tr.getAttribute("data-sym");
+    if(sym && assetDef(sym)){ selectAsset(sym); window.scrollTo({top: 0, behavior: "smooth"}); }
+  });
+}
+function markSelectedRow(){
+  var b = $("assetBody"); if(!b) return;
+  b.querySelectorAll("tr").forEach(function(tr){
+    tr.classList.toggle("selrow", tr.getAttribute("data-sym") === SEL_ASSET);
+  });
+}
+
+/* ===== Label data untuk tabel -> kartu di HP ===== */
+function applyDataLabels(){
+  document.querySelectorAll(".tabpage table").forEach(function(tbl){
+    if(tbl.closest("#page-assets")) return; /* tabel aset memakai daftar ringkas sendiri */
+    tbl.classList.add("cardtable");
+    var heads = [];
+    tbl.querySelectorAll("thead th").forEach(function(th){ heads.push(th.textContent.trim()); });
+    tbl.querySelectorAll("tbody tr").forEach(function(tr){
+      tr.querySelectorAll("td").forEach(function(td, i){ if(heads[i]) td.setAttribute("data-label", heads[i]); });
+    });
+  });
+}
+
+/* ===== Bilah aksi cepat HP ===== */
+function renderMobar(){
+  var main = $("mobarMain"); if(!main) return;
+  if(S.status === "running"){ main.textContent = "⏸ Pause"; main.className = "btn"; }
+  else if(S.status === "paused"){ main.textContent = "⏵ Resume"; main.className = "btn primary"; }
+  else { main.textContent = "▶ Start Bot"; main.className = "btn primary"; }
+}
+var mobarMainBtn = $("mobarMain");
+if(mobarMainBtn) mobarMainBtn.addEventListener("click", function(){
+  if(S.status === "running") $("btnPause").click();
+  else if(S.status === "paused") $("btnResume").click();
+  else $("btnStart").click();
+  setTimeout(renderMobar, 60);
+});
+var mobarTickBtn = $("mobarTick");
+if(mobarTickBtn) mobarTickBtn.addEventListener("click", function(){ $("btnTick").click(); });
+
+/* ===== Panel Beli/Jual paper ===== */
+var bsDirtyBuy = true, bsDirtySell = true;
+["bsBuyPrice","bsSellPrice"].forEach(function(id){
+  var el = $(id); if(el) el.addEventListener("input", function(){ if(id === "bsBuyPrice") bsDirtyBuy = false; else bsDirtySell = false; renderBuySellEst(); });
+});
+["bsBuyAmt","bsSellAmt"].forEach(function(id){
+  var el = $(id); if(el) el.addEventListener("input", renderBuySellEst);
+});
+document.querySelectorAll("[data-pct]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var pct = parseFloat(b.getAttribute("data-pct")) / 100;
+    if(b.getAttribute("data-side") === "buy"){ $("bsBuyAmt").value = Math.floor(S.cash * pct * 100) / 100; }
+    else { $("bsSellAmt").value = Math.floor(equity() * pct * 100) / 100; }
+    renderBuySellEst();
+  });
+});
+function bsEstText(priceId, amtId){
+  var px = parseFloat($(priceId).value) || 0, amt = parseFloat($(amtId).value) || 0;
+  if(px <= 0) return "Estimasi: menunggu harga live " + SEL_ASSET + "…";
+  if(amt <= 0) return "Estimasi: isi jumlah USDT untuk melihat perkiraan unit.";
+  return "Estimasi: ≈ " + (amt / px).toFixed(6) + " " + SEL_ASSET + " · nilai " + fmt$(amt) + " @ $" + fmtPrice(px);
+}
+function renderBuySellEst(){
+  var be = $("bsBuyEst"), se = $("bsSellEst");
+  if(be) be.textContent = bsEstText("bsBuyPrice", "bsBuyAmt");
+  if(se) se.textContent = bsEstText("bsSellPrice", "bsSellAmt");
+}
+function renderBuySell(){
+  var pair = $("bsPair"); if(!pair) return;
+  pair.textContent = SEL_ASSET + "/USDT";
+  var t = LIVE.tickers[SEL_ASSET];
+  if(t){
+    if(bsDirtyBuy && t.ask) $("bsBuyPrice").value = t.ask;
+    if(bsDirtySell && t.bid) $("bsSellPrice").value = t.bid;
+  }
+  $("bsBuyBal").textContent = fmt$(S.cash);
+  $("bsSellBal").textContent = fmt$(equity());
+  renderBuySellEst();
+}
+function manualOrder(side){
+  if(!dataFresh()){ toast("Data pasar belum segar — tunggu status LIVE sebelum membuka posisi paper."); return; }
+  var isBuy = side === "LONG";
+  var px = parseFloat($(isBuy ? "bsBuyPrice" : "bsSellPrice").value) || 0;
+  var amt = parseFloat($(isBuy ? "bsBuyAmt" : "bsSellAmt").value) || 0;
+  if(px <= 0 || amt <= 0){ toast("Isi harga dan jumlah USDT terlebih dahulu."); return; }
+  if(S.positions.length >= S.limits.pos){ toast("Batas posisi terbuka (" + S.limits.pos + ") sudah tercapai — tutup posisi dulu."); return; }
+  var qty = amt / px;
+  var ind = indicators(SEL_ASSET);
+  var riskDist = ind ? Math.max(px * (ind.volPct / 100) * 2, px * 0.004) : px * 0.02;
+  posSeq++;
+  var pos = { id: posSeq, sym: SEL_ASSET, side: side, strat: isBuy ? "Manual — Panel Beli" : "Manual — Panel Jual", stratId: "manual", entry: px, qty: qty, riskDist: riskDist, riskUsd: qty * riskDist, conf: 0, openTick: S.tick, openT: nowStr() };
+  S.positions.push(pos);
+  audit("POSISI MANUAL (PAPER)", side + " " + SEL_ASSET + " @ " + fmtPrice(px) + " · qty " + qty.toFixed(6) + " · nilai " + fmt$(amt) + " via panel " + (isBuy ? "Beli" : "Jual") + " tab Market.");
+  save(); renderAll();
+  toast("Posisi paper " + side + " " + SEL_ASSET + " dibuka @ $" + fmtPrice(px) + " — lihat di Beranda → Posisi Terbuka.");
+}
+var btnBuyPaper = $("btnBuyPaper"); if(btnBuyPaper) btnBuyPaper.addEventListener("click", function(){ manualOrder("LONG"); });
+var btnSellPaper = $("btnSellPaper"); if(btnSellPaper) btnSellPaper.addEventListener("click", function(){ manualOrder("SHORT"); });
+
+/* Sembunyikan bilah aksi cepat saat panel kontrol asli sedang terlihat */
+if("IntersectionObserver" in window){
+  var controlsEl = document.querySelector(".controls");
+  var mobarEl = $("mobar");
+  if(controlsEl && mobarEl){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting) mobarEl.classList.add("hide");
+        else if(!currentTabIsOther()) mobarEl.classList.remove("hide");
+      });
+    }, {rootMargin: "140px 0px 140px 0px"});
+    io.observe(controlsEl);
+  }
+}
+function currentTabIsOther(){
+  var active = document.querySelector(".tabpage.active");
+  return active && active.id !== "page-trading" && active.id !== "page-sessions";
+}
+
+/* Di HP: pengaturan bot (auto-evaluasi, interval, profil, tier, segarkan) dilipat ke dalam
+   panel "Pengaturan Bot" agar panel kontrol ringkas dan tidak tertutup bilah navigasi. */
+(function(){
+  var mq = window.matchMedia("(max-width: 820px)");
+  if(!mq.matches) return;
+  var sec = document.querySelector(".controls"); if(!sec) return;
+  var det = document.createElement("details");
+  det.id = "ctrlMore"; det.className = "ctrl-more";
+  var sum = document.createElement("summary");
+  sum.textContent = "⚙ Pengaturan Bot — interval, profil risiko, tier AI";
+  det.appendChild(sum);
+  var nodes = [];
+  sec.querySelectorAll("label").forEach(function(l){ nodes.push(l); });
+  var rb = $("btnRefreshData"); if(rb) nodes.push(rb);
+  var sep = sec.querySelector(".sep"); if(sep) sep.style.display = "none";
+  nodes.forEach(function(n){ det.appendChild(n); });
+  sec.appendChild(det);
+})();
+
+/* ===== Loop UI v2.2 ===== */
+setInterval(function(){
+  renderStrip();
+  renderAssetDetail();
+  renderBuySell();
+  markSelectedRow();
+  applyDataLabels();
+  renderMobar();
+}, 1200);
+renderStrip(); renderAssetDetail(); renderBuySell(); applyDataLabels(); renderMobar(); updateBottomNav("trading");
+</script>
+
 </body>
 </html>

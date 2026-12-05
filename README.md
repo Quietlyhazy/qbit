@@ -2,7 +2,7 @@
 
 Aplikasi web paper trading berbahasa Indonesia dengan **data pasar bursa asli**.
 
-Versi aplikasi: **2.0 LIVE** — diperbarui 5 Desember 2026.
+Versi aplikasi: **2.2** — diperbarui 5 Desember 2026.
 
 ## Akses
 
@@ -27,7 +27,9 @@ Aplikasi menampilkan status LIVE/STALE, sumber aktif, waktu pembaruan WIB, dan u
 - Evaluasi AI 3 tingkat: Eco, Balanced, Full
 - Pipeline validasi 6 langkah
 - 5 profil risiko dengan batas risiko yang dapat diedit
-- Dashboard Trading, Sessions, Assets, Trades, Strategies, Signals, System, dan Panduan
+- Tampilan terang ala bursa kripto Indonesia yang familiar: Beranda, Market, Bot, Strategi, Sinyal, Riwayat, Sistem, dan Panduan
+- Market dengan pencarian, favorit bintang, detail aset, grafik, statistik 24 jam, bid/ask/spread, sparkline dari candle historis asli, dan panel Beli/Jual paper
+- Tampilan handphone khusus dengan navigasi bawah Beranda/Market/Bot/Riwayat/Lainnya, kartu aset yang mudah disentuh, dan tanpa geser tabel menyamping
 - Posisi paper yang di-mark ke harga bursa asli
 - Kurva ekuitas, benchmark BTC buy & hold, position sizing
 - Backtest dan walk-forward memakai candle historis asli
@@ -40,7 +42,7 @@ Aplikasi ini adalah **paper trading**. Harga dan data pasarnya asli, tetapi sald
 
 ## Penggunaan
 
-Buka tautan aplikasi, pastikan status data **LIVE**, baca tab **Panduan**, pilih profil risiko, lalu gunakan Start dan Simulasi 1 Tick. Data tersimpan di localStorage browser yang sama; ekspor CSV/JSON secara berkala sebagai cadangan.
+Buka tautan aplikasi, pastikan status data **LIVE**, baca menu **Panduan**, pilih profil risiko, lalu gunakan Start dan Evaluasi/Simulasi Tick. Di handphone gunakan navigasi bawah. Data tersimpan di localStorage browser yang sama; ekspor CSV/JSON secara berkala sebagai cadangan.
 
 ## Aturan pembaruan
 
